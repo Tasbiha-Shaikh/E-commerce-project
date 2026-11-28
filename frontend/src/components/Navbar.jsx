@@ -1,17 +1,33 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { useEffect, useState } from "react";
 
 export default function Navbar() {
   const { cart } = useCart();
+  const pathname = usePathname();
   const [user, setUser] = useState(null);
   const count = cart.reduce((s, i) => s + i.qty, 0);
 
   useEffect(() => {
-    const u = localStorage.getItem("user");
-    if (u) setUser(JSON.parse(u));
-  }, []);
+    const syncUser = () => {
+      try {
+        const u = localStorage.getItem("user");
+        setUser(u ? JSON.parse(u) : null);
+      } catch {
+        setUser(null);
+      }
+    };
+
+    syncUser();
+    window.addEventListener("auth-change", syncUser);
+    window.addEventListener("storage", syncUser);
+    return () => {
+      window.removeEventListener("auth-change", syncUser);
+      window.removeEventListener("storage", syncUser);
+    };
+  }, [pathname]);
 
   const logout = () => {
     localStorage.removeItem("token");

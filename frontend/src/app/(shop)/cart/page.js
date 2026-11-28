@@ -20,7 +20,7 @@ export default function CartPage() {
       <h1 style={{ marginBottom: "1.5rem" }}>Shopping Cart</h1>
       {cart.map((item) => (
         <div className="cart-row" key={item._id}>
-          <img src={item.image || "https://via.placeholder.com/80"} alt={item.name} />
+          <img src={item.image || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='100%25' height='100%25' fill='%23e2e8f0'/%3E%3C/svg%3E"} alt={item.name} />
           <div>
             <h3>{item.name}</h3>
             <p style={{ color: "#2563eb" }}>${item.price.toFixed(2)}</p>

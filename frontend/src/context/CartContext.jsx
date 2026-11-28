@@ -5,15 +5,24 @@ const CartContext = createContext(null);
 
 export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState([]);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("cart");
-    if (saved) setCart(JSON.parse(saved));
+    try {
+      const saved = localStorage.getItem("cart");
+      if (saved) setCart(JSON.parse(saved));
+    } catch {
+      localStorage.removeItem("cart");
+    } finally {
+      setHydrated(true);
+    }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("cart", JSON.stringify(cart));
-  }, [cart]);
+    if (hydrated) {
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+  }, [cart, hydrated]);
 
   const addToCart = (product) => {
     setCart((prev) => {

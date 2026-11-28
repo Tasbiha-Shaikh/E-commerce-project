@@ -9,7 +9,11 @@ const headers = () => ({
 });
 
 async function request(path, opts = {}) {
-  const res = await fetch(`${API}${path}`, { headers: headers(), ...opts });
+  const res = await fetch(`${API}${path}`, {
+    cache: "no-store",
+    ...opts,
+    headers: { ...headers(), ...opts.headers },
+  });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.message || "Request failed");
   return data;

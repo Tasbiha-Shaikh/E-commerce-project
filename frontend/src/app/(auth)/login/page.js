@@ -15,6 +15,7 @@ export default function LoginPage() {
       const data = await api.login(form);
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
+      window.dispatchEvent(new Event("auth-change"));
       router.push("/products");
       router.refresh();
     } catch (err) {

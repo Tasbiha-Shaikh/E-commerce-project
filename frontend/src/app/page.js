@@ -2,6 +2,8 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import ProductCard from "@/components/ProductCard";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   let products = [];
   try {
@@ -11,7 +13,8 @@ export default async function HomePage() {
   return (
     <>
       <section className="hero">
-        <h1>Welcome to Shoply</h1>
+        <h1>Welcome to Shoply
+        </h1>
         <p>Discover premium products at unbeatable prices</p>
         <Link href="/products" className="btn primary">Shop Now</Link>
       </section>

@@ -15,7 +15,9 @@ export default function RegisterPage() {
       const data = await api.register(form);
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
+      window.dispatchEvent(new Event("auth-change"));
       router.push("/products");
+      router.refresh();
     } catch (err) {
       setError(err.message);
     }
