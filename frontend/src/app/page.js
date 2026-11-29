@@ -1,30 +1,49 @@
-import Link from "next/link";
-import { api } from "@/lib/api";
-import ProductCard from "@/components/ProductCard";
+"use client";
+import { createContext, useContext, useEffect, useState } from "react";
 
-export const dynamic = "force-dynamic";
+const CartContext = createContext(null);
 
-export default async function HomePage() {
-  let products = [];
-  try {
-    products = await api.getProducts();
-  } catch {}
+export const CartProvider = ({ children }) => {
+  const [cart, setCart] = useState([]);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("cart");
+    if (saved) setCart(JSON.parse(saved));
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("cart", JSON.stringify(cart));
+  }, [cart]);
+
+  const addToCart = (product) =>
+    setCart((prev) => {
+      const found = prev.find((i) => i._id === product._id);
+      if (found)
+        return prev.map((i) =>
+          i._id === product._id ? { ...i, qty: i.qty + 1 } : i
+        );
+      return [...prev, { ...product, qty: 1 }];
+    });
+
+  const removeFromCart = (id) =>
+    setCart((prev) => prev.filter((i) => i._id !== id));
+
+  const updateQty = (id, qty) =>
+    setCart((prev) =>
+      prev.map((i) => (i._id === id ? { ...i, qty: Math.max(1, qty) } : i))
+    );
+
+  const clearCart = () => setCart([]);
+
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
 
   return (
-    <>
-      <section className="hero">
-        <h1>Welcome to Shoply
-        </h1>
-        <p>Discover premium products at unbeatable prices</p>
-        <Link href="/products" className="btn primary">Shop Now</Link>
-      </section>
-      <h2 style={{ margin: "2rem 0 1rem" }}>Featured Products</h2>
-      <div className="grid">
-        {products.slice(0, 8).map((p) => (
-          <ProductCard key={p._id} product={p} />
-        ))}
-        {products.length === 0 && <p>No products yet. Seed some via POST /api/products.</p>}
-      </div>
-    </>
+    <CartContext.Provider
+      value={{ cart, addToCart, removeFromCart, updateQty, clearCart, total }}
+    >
+      {children}
+    </CartContext.Provider>
   );
-}
+};
+
+export const useCart = () => useContext(CartContext);
