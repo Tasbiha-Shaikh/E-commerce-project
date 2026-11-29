@@ -1,11 +1,11 @@
 import "./globals.css";
-import { CartProvider } from "@/context/CartContext";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { CartProvider } from "../context/CartContext";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 
 export const metadata = {
-  title: "Shoply — Modern Store",
-  description: "Full-stack e-commerce demo",
+  title: "Aura — Premium Modern Store",
+  description: "Elevating your everyday with premium, curated products.",
 };
 
 export default function RootLayout({ children }) {

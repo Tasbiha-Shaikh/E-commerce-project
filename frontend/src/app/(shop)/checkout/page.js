@@ -1,9 +1,8 @@
 "use client";
-import { useCart } from "@/context/CartContext";
-import { api } from "@/lib/api";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCart } from "../../../context/CartContext";
+import { api } from "../../../lib/api";
 
 export default function CheckoutPage() {
   const { cart, total, clearCart } = useCart();
@@ -41,15 +40,7 @@ export default function CheckoutPage() {
     }
   };
 
-  if (cart.length === 0)
-    return (
-      <div style={{ textAlign: "center", padding: "4rem 0" }}>
-        <h2>Your cart is empty</h2>
-        <Link href="/products" className="btn primary" style={{ marginTop: "1rem" }}>
-          Browse Products
-        </Link>
-      </div>
-    );
+  if (cart.length === 0) return <p>Your cart is empty.</p>;
 
   return (
     <form className="form" onSubmit={placeOrder}>

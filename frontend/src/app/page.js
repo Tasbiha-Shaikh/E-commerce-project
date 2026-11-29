@@ -1,49 +1,31 @@
-"use client";
-import { createContext, useContext, useEffect, useState } from "react";
+import Link from "next/link";
+import { api } from "../lib/api";
+import ProductCard from "../components/ProductCard";
 
-const CartContext = createContext(null);
+export const dynamic = "force-dynamic";
 
-export const CartProvider = ({ children }) => {
-  const [cart, setCart] = useState([]);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("cart");
-    if (saved) setCart(JSON.parse(saved));
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem("cart", JSON.stringify(cart));
-  }, [cart]);
-
-  const addToCart = (product) =>
-    setCart((prev) => {
-      const found = prev.find((i) => i._id === product._id);
-      if (found)
-        return prev.map((i) =>
-          i._id === product._id ? { ...i, qty: i.qty + 1 } : i
-        );
-      return [...prev, { ...product, qty: 1 }];
-    });
-
-  const removeFromCart = (id) =>
-    setCart((prev) => prev.filter((i) => i._id !== id));
-
-  const updateQty = (id, qty) =>
-    setCart((prev) =>
-      prev.map((i) => (i._id === id ? { ...i, qty: Math.max(1, qty) } : i))
-    );
-
-  const clearCart = () => setCart([]);
-
-  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+export default async function HomePage() {
+  let products = [];
+  try {
+    products = await api.getProducts();
+  } catch {}
 
   return (
-    <CartContext.Provider
-      value={{ cart, addToCart, removeFromCart, updateQty, clearCart, total }}
-    >
-      {children}
-    </CartContext.Provider>
+    <>
+      <section className="hero">
+        <h1>Elevate Your Everyday</h1>
+        <p>Discover our curated collection of premium products.</p>
+        <Link href="/products" className="btn primary" style={{ background: "#fff", color: "#1e1b4b", padding: "0.8rem 2rem" }}>Shop Now</Link>
+      </section>
+      <h2 style={{ margin: "0 0 1.5rem", fontSize: "1.8rem", fontWeight: "700" }}>Featured Products</h2>
+      <div className="grid">
+        {products.slice(0, 8).map((p) => (
+          <ProductCard key={p._id} product={p} />
+        ))}
+        {products.length === 0 && (
+          <p>No products yet. Run <code>npm run seed</code> in the backend.</p>
+        )}
+      </div>
+    </>
   );
-};
-
-export const useCart = () => useContext(CartContext);
+}
