@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketPro | Multi-Vendor E-Commerce Marketplace</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#fff5f0',
+                            100: '#ffe6d9',
+                            500: '#f85606',
+                            600: '#d94802',
+                            700: '#b53a00',
+                            900: '#5c1c00',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-brand-500 selection:text-white">
+
+    <!-- Top Announcement & Role Switcher Bar -->
+    <div class="bg-slate-900 text-slate-200 text-xs py-2 px-4 sm:px-8 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-4">
+                <span class="font-semibold text-brand-500">⚡ Free Delivery on orders over $50</span>
+                <span class="hidden md:inline text-slate-400">|</span>
+                <button onclick="copyCoupon('WELCOME15')" class="hidden md:inline hover:text-white transition-colors">
+                    Promo Code: <strong class="text-amber-400">WELCOME15</strong> (15% OFF)
+                </button>
+            </div>
+            <!-- Interactive Role Switcher (Customer / Vendor / Admin) -->
+            <div class="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 px-2 font-bold">Portal:</span>
+                <button onclick="switchRoleView('customer')" id="roleBtnCustomer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-500 text-white transition-all">Customer Store</button>
+                <button onclick="switchRoleView('vendor')" id="roleBtnVendor" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition-all">Vendor Dashboard</button>
+                <button onclick="switchRoleView('admin')" id="roleBtnAdmin" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition-all">Admin Panel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Main Header & Mega Menu Trigger -->
+    <header class="sticky top-0 z-40 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20 gap-3 sm:gap-6">
+                
+                <!-- Logo & Categories Mega Menu Trigger -->
+                <div class="flex items-center gap-3 shrink-0">
+                    <button onclick="switchRoleView('customer'); resetFilters()" class="flex items-center gap-2.5 text-left group">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-500 to-amber-500 flex items-center justify-center text-white font-black text-xl shadow-md group-hover:scale-105 transition-transform">
+                            M
+                        </div>
+                        <div>
+                            <span class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white leading-none block">Market<span class="text-brand-500">Pro</span></span>
+                            <span class="text-[10px] uppercase tracking-widest text-slate-400 font-bold block">Multi-Vendor Mall</span>
+                        </div>
+                    </button>
+
+                    <!-- Mega Menu Button -->
+                    <div class="relative hidden lg:block ml-2">
+                        <button onclick="toggleMegaMenu()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200 transition-colors">
+                            <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                            <span>All 18 Categories</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search Bar with Live Autocomplete -->
+                <div class="hidden sm:block flex-1 max-w-2xl relative">
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            id="searchInput"
+                            oninput="handleSearchInput(this.value)"
+                            onfocus="handleSearchInput(this.value)"
+                            placeholder="Search across 18 categories, brands, or verified vendors..." 
+                            class="w-full pl-4 pr-12 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 text-sm outline-none transition-all"
+                        >
+                        <button onclick="applySearch()" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        </button>
+                    </div>
+                    <!-- Autocomplete Dropdown -->
+                    <div id="autocompleteDropdown" class="hidden absolute left-0 right-0 mt-2 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden z-50">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Right Utility Icons: Orders, Compare, Wishlist, Cart, Dark Mode -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button onclick="toggleMegaMenu()" title="Browse Categories" class="lg:hidden p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors">
+                        <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+
+                    <button onclick="openCustomerOrdersModal()" title="My Orders & Live Tracking" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 relative transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        <span id="ordersCountBadge" class="hidden absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                    </button>
+
+                    <button onclick="openCompareModal()" title="Compare Products" class="hidden md:flex p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 relative transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        <span id="compareBadge" class="hidden absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-indigo-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                    </button>
+
+                    <button onclick="openWishlistModal()" title="Wishlist" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 relative transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                        <span id="wishlistBadge" class="hidden absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                    </button>
+
+                    <button onclick="toggleTheme()" title="Toggle Dark Mode" class="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors">
+                        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    </button>
+
+                    <button onclick="toggleCart(true)" class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-xs shadow-md shadow-brand-500/20 transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        <span id="cartBadge">0</span>
+                    </button>
+                </div>
+            </div>
+            <!-- Mobile Responsive Search Bar -->
+            <div class="sm:hidden pb-3">
+                <div class="relative">
+                    <input 
+                        type="text" 
+                        id="mobileSearchInput"
+                        oninput="document.getElementById('searchInput').value = this.value; applySearch()"
+                        placeholder="Search 18 departments, brands..." 
+                        class="w-full pl-4 pr-10 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none focus:border-brand-500 border border-transparent"
+                    >
+                    <button onclick="applySearch()" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg bg-brand-500 text-white">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mega Menu Drawer (18 Categories + Subcategories) -->
+        <div id="megaMenuPanel" class="hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl max-h-[75vh] overflow-y-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-8 py-6">
+                <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
+                    <h3 class="text-sm font-black uppercase tracking-wider text-brand-500">Browse All 18 Marketplace Departments</h3>
+                    <button onclick="toggleMegaMenu()" class="text-xs font-bold text-slate-400 hover:text-slate-600">Close ✕</button>
+                </div>
+                <div id="megaMenuGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-xs">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- 1. CUSTOMER STOREFRONT VIEW                                  -->
+    <!-- ============================================================ -->
+    <main id="customerView" class="block">
+        
+        <!-- Hero Banner Slider -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-8 pt-6">
+            <div class="relative rounded-3xl overflow-hidden bg-gradient-to-r from-slate-900 via-slate-800 to-brand-900 text-white shadow-xl">
+                <div id="heroSlideContent" class="p-8 sm:p-12 lg:p-14 flex flex-col md:flex-row items-center justify-between gap-8">
+                    <!-- Populated via Hero Slider JS -->
+                </div>
+                <!-- Slide Indicators -->
+                <div class="absolute bottom-4 left-8 flex items-center gap-2">
+                    <button onclick="setHeroSlide(0)" id="slideDot0" class="w-6 h-2 rounded-full bg-brand-500 transition-all"></button>
+                    <button onclick="setHeroSlide(1)" id="slideDot1" class="w-2 h-2 rounded-full bg-white/40 transition-all"></button>
+                    <button onclick="setHeroSlide(2)" id="slideDot2" class="w-2 h-2 rounded-full bg-white/40 transition-all"></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 18-Category Horizontal Icon Grid -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">Shop by Category (18 Departments)</h2>
+                <button onclick="filterCategory('All')" class="text-xs font-bold text-brand-500 hover:underline">View All</button>
+            </div>
+            <div id="categoryGridStrip" class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-9 gap-2.5">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- Flash Deals with Live Countdown -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs">
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 rounded-xl bg-brand-500 text-white text-xs font-black uppercase tracking-wider">⚡ Flash Deals</span>
+                        <div class="flex items-center gap-1.5 text-xs font-mono font-bold">
+                            <span class="text-slate-400 font-sans">Ends in:</span>
+                            <span id="cdHours" class="px-2 py-1 rounded-lg bg-slate-900 dark:bg-slate-800 text-white">05</span>:
+                            <span id="cdMins" class="px-2 py-1 rounded-lg bg-slate-900 dark:bg-slate-800 text-white">42</span>:
+                            <span id="cdSecs" class="px-2 py-1 rounded-lg bg-brand-500 text-white">19</span>
+                        </div>
+                    </div>
+                    <button onclick="filterFlashDealsOnly()" class="text-xs font-extrabold text-brand-500 hover:underline">See All Flash Deals &rarr;</button>
+                </div>
+                <div id="flashDealsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Top Verified Vendors Showcase -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">Official &amp; Top-Rated Vendors</h2>
+                <button onclick="filterVendor('All')" class="text-xs font-bold text-slate-500 hover:text-brand-500">Reset Store Filter</button>
+            </div>
+            <div id="topVendorsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+        <!-- Main Catalog: Sidebar Multi-Facet Filters + Product Grid -->
+        <section id="catalogSection" class="max-w-7xl mx-auto px-4 sm:px-8 py-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Multi-Facet Filter Sidebar -->
+                <aside class="lg:col-span-3 space-y-5 bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto shadow-xs">
+                    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                        <h3 class="text-sm font-black uppercase tracking-wider">Filters</h3>
+                        <button onclick="resetFilters()" class="text-xs font-bold text-brand-500 hover:underline">Clear All</button>
+                    </div>
+
+                    <!-- Category Select -->
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-500 uppercase mb-2">Department</label>
+                        <select id="filterCategorySelect" onchange="filterCategory(this.value, false)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold outline-none">
+                            <!-- Populated via JS -->
+                        </select>
+                    </div>
+
+                    <!-- Sub-Category Pills (Dynamic based on selected department) -->
+                    <div id="subCategoryFilterBox" class="hidden">
+                        <label class="block text-xs font-extrabold text-slate-500 uppercase mb-2">Sub-Category</label>
+                        <div id="subCategoryChips" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <!-- Vendor Filter -->
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-500 uppercase mb-2">Store / Vendor</label>
+                        <select id="filterVendorSelect" onchange="filterVendor(this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold outline-none">
+                            <!-- Populated via JS -->
+                        </select>
+                    </div>
+
+                    <!-- Price Range -->
+                    <div>
+                        <div class="flex justify-between text-xs font-extrabold text-slate-500 uppercase mb-1.5">
+                            <span>Max Price</span>
+                            <span id="maxPriceLabel" class="text-brand-500">$2,500</span>
+                        </div>
+                        <input type="range" id="priceRangeSlider" min="10" max="2500" step="10" value="2500" oninput="filterMaxPrice(this.value)" class="w-full accent-brand-500 cursor-pointer">
+                    </div>
+
+                    <!-- Minimum Rating -->
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-500 uppercase mb-2">Customer Rating</label>
+                        <div class="space-y-1.5 text-xs font-semibold">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="ratingFilter" value="0" checked onchange="filterMinRating(0)" class="accent-brand-500">
+                                <span>All Ratings</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="ratingFilter" value="4.5" onchange="filterMinRating(4.5)" class="accent-brand-500">
+                                <span class="text-amber-500">★★★★★</span> <span>4.5 &amp; Up</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="ratingFilter" value="4.0" onchange="filterMinRating(4.0)" class="accent-brand-500">
+                                <span class="text-amber-500">★★★★☆</span> <span>4.0 &amp; Up</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Availability -->
+                    <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                            <input type="checkbox" id="inStockOnlyCheckbox" onchange="filterInStock(this.checked)" class="rounded accent-brand-500">
+                            <span>In Stock Only</span>
+                        </label>
+                    </div>
+                </aside>
+
+                <!-- Product Results Grid -->
+                <div class="lg:col-span-9">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 mb-5">
+                        <div>
+                            <h2 id="catalogHeading" class="text-base font-black">All Marketplace Products</h2>
+                            <p id="catalogSubheading" class="text-xs text-slate-500">Showing verified listings across multi-vendor stores</p>
+                        </div>
+                        <select id="sortSelect" onchange="setSort(this.value)" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold outline-none">
+                            <option value="featured">Sort: Featured</option>
+                            <option value="price-asc">Price: Low to High</option>
+                            <option value="price-desc">Price: High to Low</option>
+                            <option value="rating">Highest Rated</option>
+                            <option value="bestselling">Best Selling</option>
+                        </select>
+                    </div>
+
+                    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                        <!-- Product Cards injected via JS -->
+                    </div>
+
+                    <div id="emptyCatalogState" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-12 text-center border border-slate-200 dark:border-slate-800">
+                        <h3 class="text-lg font-black">No products match your filters</h3>
+                        <p class="text-xs text-slate-500 mt-1">Try adjusting your price slider or clearing category filters.</p>
+                        <button onclick="resetFilters()" class="mt-4 px-5 py-2.5 rounded-xl bg-brand-500 text-white text-xs font-bold">Reset Filters</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Newsletter Signup -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-8 pb-12">
+            <div class="rounded-3xl bg-slate-900 text-white p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-brand-500">Exclusive Vouchers &amp; Drops</span>
+                    <h3 class="text-2xl font-black mt-1">Subscribe to MarketPro Insider</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Get instant alerts on 11.11 flash deals and receive a $15 welcome voucher.</p>
+                </div>
+                <form onsubmit="handleNewsletter(event)" class="flex w-full md:w-auto gap-2">
+                    <input type="email" required placeholder="Enter your email address..." class="flex-1 md:w-72 px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:border-brand-500">
+                    <button type="submit" class="px-6 py-3 rounded-xl bg-brand-500 hover:bg-brand-600 font-extrabold text-xs uppercase tracking-wider shrink-0">Subscribe</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- 2. VENDOR DASHBOARD VIEW                                     -->
+    <!-- ============================================================ -->
+    <section id="vendorView" class="hidden max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-brand-100 text-brand-600 text-xs font-black">VENDOR SELLER CENTER</span>
+                    <select id="activeVendorSelector" onchange="switchActiveVendor(this.value)" class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold outline-none">
+                        <!-- Populated via JS -->
+                    </select>
+                </div>
+                <h1 class="text-2xl font-black mt-1">Store Analytics, Products &amp; Split Orders</h1>
+                <p class="text-xs text-slate-500">Manage inventory, fulfill vendor-split sub-orders, and request wallet payouts.</p>
+            </div>
+            <button onclick="requestVendorPayout()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold uppercase tracking-wider shadow-md self-start sm:self-auto">
+                Request Payout
+            </button>
+        </div>
+
+        <!-- Vendor KPIs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <p class="text-xs font-bold uppercase text-slate-400">Net Wallet Balance</p>
+                <p id="vendorWalletKpi" class="text-2xl font-black text-emerald-600 mt-1">$0.00</p>
+                <span class="text-[11px] text-slate-500">After 10% platform commission</span>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <p class="text-xs font-bold uppercase text-slate-400">Vendor Sub-Orders</p>
+                <p id="vendorOrdersKpi" class="text-2xl font-black mt-1">0</p>
+                <span class="text-[11px] text-brand-500 font-semibold">Auto-split at checkout</span>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <p class="text-xs font-bold uppercase text-slate-400">Active Store SKUs</p>
+                <p id="vendorSkusKpi" class="text-2xl font-black mt-1">0</p>
+                <span class="text-[11px] text-slate-500">Live on marketplace</span>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <p class="text-xs font-bold uppercase text-slate-400">Low Stock Alerts</p>
+                <p id="vendorLowStockKpi" class="text-2xl font-black text-amber-500 mt-1">0</p>
+                <span class="text-[11px] text-slate-500">Items with &le; 5 units</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Add New Product to Store -->
+            <div class="lg:col-span-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 self-start">
+                <h2 class="text-base font-black mb-4">+ Add New Product Listing</h2>
+                <form onsubmit="handleVendorAddProduct(event)" class="space-y-3 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-500 uppercase mb-1">Product Name</label>
+                        <input type="text" id="vpName" required placeholder="e.g., Pro Studio Condenser Mic" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block font-bold text-slate-500 uppercase mb-1">Category</label>
+                            <select id="vpCategory" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none"></select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-500 uppercase mb-1">Brand</label>
+                            <input type="text" id="vpBrand" required placeholder="Sony / Nike" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block font-bold text-slate-500 uppercase mb-1">Price ($)</label>
+                            <input type="number" id="vpPrice" required min="1" step="0.01" placeholder="129.99" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-500 uppercase mb-1">Compare ($)</label>
+                            <input type="number" id="vpComparePrice" min="0" step="0.01" placeholder="169.99" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-500 uppercase mb-1">Stock</label>
+                            <input type="number" id="vpStock" required min="1" placeholder="25" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 uppercase mb-1">Variants (Comma-separated)</label>
+                        <input type="text" id="vpVariants" placeholder="Black, Silver, Midnight Blue" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-extrabold uppercase tracking-wider">Publish Product</button>
+                </form>
+            </div>
+
+            <!-- Vendor Sub-Orders & Store Catalog -->
+            <div class="lg:col-span-8 space-y-6">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+                        <h2 class="text-base font-black">Incoming Vendor Sub-Orders</h2>
+                    </div>
+                    <div id="vendorSubOrdersList" class="p-6 space-y-3"></div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+                        <h2 class="text-base font-black">Store Inventory</h2>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 dark:bg-slate-800/60 uppercase text-slate-400">
+                                <tr>
+                                    <th class="py-3 px-4">Product</th>
+                                    <th class="py-3 px-4">Price</th>
+                                    <th class="py-3 px-4">Stock</th>
+                                    <th class="py-3 px-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vendorProductsTable" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 3. ADMIN DASHBOARD VIEW                                      -->
+    <!-- ============================================================ -->
+    <section id="adminView" class="hidden max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800">
+            <div>
+                <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-black">PLATFORM SUPER ADMIN</span>
+                <h1 class="text-2xl font-black mt-1">Marketplace Governance, Commissions &amp; Vendors</h1>
+                <p class="text-xs text-slate-500">Approve/suspend vendors, adjust platform commission rate, manage coupons, and export CSV reports.</p>
+            </div>
+            <button onclick="exportOrdersCSV()" class="px-5 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold uppercase tracking-wider self-start sm:self-auto">
+                ⬇ Export Orders CSV
+            </button>
+        </div>
+
+        <!-- Platform Analytics KPIs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <p class="text-xs font-bold uppercase text-slate-400">Total Platform GMV</p>
+                <p id="adminGmvKpi" class="text-2xl font-black text-brand-500 mt-1">$0.00</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <p class="text-xs font-bold uppercase text-slate-400">Platform Commission Earned</p>
+                <p id="adminCommKpi" class="text-2xl font-black text-emerald-600 mt-1">$0.00</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <p class="text-xs font-bold uppercase text-slate-400">Registered Vendors</p>
+                <p id="adminVendorsKpi" class="text-2xl font-black mt-1">5</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <p class="text-xs font-bold uppercase text-slate-400">Total Master Orders</p>
+                <p id="adminOrdersKpi" class="text-2xl font-black mt-1">0</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Vendor Approval & Suspension Table -->
+            <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+                    <h2 class="text-base font-black">Vendor Management &amp; Approval Workflow</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 dark:bg-slate-800/60 uppercase text-slate-400">
+                            <tr>
+                                <th class="py-3 px-4">Store Name</th>
+                                <th class="py-3 px-4">Rating</th>
+                                <th class="py-3 px-4">Wallet</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4 text-right">Governance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminVendorsTable" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Global Commission & Coupon Settings -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800">
+                    <h2 class="text-base font-black mb-3">Commission Rate Settings</h2>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="commissionRateInput" value="10" min="1" max="50" class="w-24 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-black">
+                        <span class="text-sm font-bold">% per sale</span>
+                        <button onclick="updateCommissionRate()" class="ml-auto px-4 py-2 rounded-xl bg-brand-500 text-white text-xs font-bold">Save</button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800">
+                    <h2 class="text-base font-black mb-3">Active Promo Coupons</h2>
+                    <div id="adminCouponsList" class="space-y-2 text-xs"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-12 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
+            <div>
+                <span class="text-xl font-black text-slate-900 dark:text-white">Market<span class="text-brand-500">Pro</span></span>
+                <p class="text-slate-500 mt-2 leading-relaxed">Enterprise Multi-Vendor E-Commerce Marketplace powered by Next.js, Express, MongoDB &amp; Stripe.</p>
+            </div>
+            <div>
+                <h4 class="font-extrabold uppercase text-slate-900 dark:text-white mb-3">Customer Service</h4>
+                <ul class="space-y-2 text-slate-500">
+                    <li><button onclick="openCustomerOrdersModal()" class="hover:text-brand-500">Track My Order</button></li>
+                    <li>Buyer Protection Guarantee</li>
+                    <li>Returns &amp; Refunds Policy</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-extrabold uppercase text-slate-900 dark:text-white mb-3">Make Money With Us</h4>
+                <ul class="space-y-2 text-slate-500">
+                    <li><button onclick="switchRoleView('vendor')" class="hover:text-brand-500 font-bold">Sell on MarketPro</button></li>
+                    <li><button onclick="switchRoleView('admin')" class="hover:text-brand-500">Admin Governance Portal</button></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-extrabold uppercase text-slate-900 dark:text-white mb-3">Accepted Payments</h4>
+                <div class="flex flex-wrap gap-2 font-bold">
+                    <span class="px-2.5 py-1 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600">Stripe Cards</span>
+                    <span class="px-2.5 py-1 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600">Cash on Delivery</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============================================================ -->
+    <!-- SLIDE-OVER CART DRAWER                                       -->
+    <!-- ============================================================ -->
+    <div id="cartOverlay" onclick="toggleCart(false)" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden"></div>
+    <aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-slate-200 dark:border-slate-800">
+        <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+            <h2 class="text-base font-black">Multi-Vendor Cart (<span id="cartDrawerCount">0</span>)</h2>
+            <button onclick="toggleCart(false)" class="p-1.5 rounded-xl hover:bg-slate-800">✕</button>
+        </div>
+        <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+        <div class="p-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 space-y-3">
+            <div class="flex gap-2">
+                <input type="text" id="cartCouponInput" placeholder="Coupon (WELCOME15)" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase outline-none">
+                <button onclick="applyCartCoupon()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold">Apply</button>
+            </div>
+            <div class="space-y-1 text-xs">
+                <div class="flex justify-between text-slate-500"><span>Items Subtotal</span><span id="cartSubtotal" class="font-bold text-slate-900 dark:text-white">$0.00</span></div>
+                <div id="cartDiscountRow" class="hidden flex justify-between text-emerald-600 font-bold"><span>Coupon Discount</span><span id="cartDiscount">-$0.00</span></div>
+                <div class="flex justify-between text-slate-500"><span>Shipping</span><span id="cartShipping" class="font-bold text-slate-900 dark:text-white">$0.00</span></div>
+                <div class="flex justify-between text-base font-black pt-2 border-t border-slate-200 dark:border-slate-800"><span>Grand Total</span><span id="cartGrandTotal" class="text-brand-500">$0.00</span></div>
+            </div>
+            <button id="proceedCheckoutBtn" onclick="openCheckoutModal()" class="w-full py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 disabled:opacity-50 text-white font-extrabold text-xs uppercase tracking-wider shadow-lg">
+                Proceed to Multi-Vendor Checkout
+            </button>
+        </div>
+    </aside>
+
+    <!-- ============================================================ -->
+    <!-- MODALS: PRODUCT DETAIL, CHECKOUT, ORDERS, WISHLIST, COMPARE  -->
+    <!-- ============================================================ -->
+
+    <!-- 1. Product Detail Modal -->
+    <div id="productDetailModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 relative">
+            <button onclick="closeModal('productDetailModal')" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-slate-900/80 text-white flex items-center justify-center text-sm font-bold hover:bg-brand-500 transition-colors">✕</button>
+            <div id="productDetailBody"></div>
+        </div>
+    </div>
+
+    <!-- 2. Multi-Vendor Split Checkout Modal -->
+    <div id="checkoutModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('checkoutModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs font-bold">✕</button>
+
+            <div id="checkoutFormWrapper">
+                <span class="px-2.5 py-0.5 rounded-lg bg-brand-100 text-brand-600 text-[10px] font-black uppercase">Multi-Vendor Split Checkout</span>
+                <h2 class="text-xl font-black mt-1">Complete Your Order</h2>
+                <p class="text-xs text-slate-500 mb-4">Items from different stores are automatically split into tracked vendor shipments.</p>
+
+                <div id="checkoutVendorSplitPreview" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs space-y-1 mb-4"></div>
+
+                <form onsubmit="submitMultiVendorOrder(event)" class="space-y-3 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-500 uppercase mb-1">Full Name</label>
+                            <input type="text" id="chkName" required value="Alex Morgan" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-500 uppercase mb-1">Phone Number</label>
+                            <input type="tel" id="chkPhone" required value="+1 (555) 234-8910" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 uppercase mb-1">Shipping Address</label>
+                        <input type="text" id="chkAddress" required value="742 Evergreen Terrace, Suite 4B, San Francisco, CA" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-500 uppercase mb-1.5">Payment Method</label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50/40 dark:has-[:checked]:bg-brand-950/30 font-bold">
+                                <input type="radio" name="chkPayment" value="Stripe Card" checked class="accent-brand-500">
+                                <span>💳 Stripe Card</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50/40 dark:has-[:checked]:bg-brand-950/30 font-bold">
+                                <input type="radio" name="chkPayment" value="Cash on Delivery" class="accent-brand-500">
+                                <span>💵 Cash on Delivery</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                        <span class="text-sm font-bold text-slate-500">Total Payable:</span>
+                        <span id="chkFinalTotal" class="text-xl font-black text-brand-500">$0.00</span>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-extrabold uppercase tracking-wider shadow-lg">
+                        Place Multi-Vendor Order
+                    </button>
+                </form>
+            </div>
+
+            <div id="checkoutSuccessWrapper" class="hidden text-center py-6 space-y-4">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto font-black">✓</div>
+                <h3 class="text-2xl font-black">Order Confirmed!</h3>
+                <p class="text-xs text-slate-500">Master Order ID: <strong id="confirmedMasterId" class="text-brand-500">ORD-00000</strong>. Vendor sub-orders have been dispatched to each seller's dashboard.</p>
+                <div class="flex justify-center gap-3 pt-2">
+                    <button onclick="closeModal('checkoutModal'); openCustomerOrdersModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-brand-500 text-white text-xs font-bold">Track Sub-Orders</button>
+                    <button onclick="closeModal('checkoutModal')" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Continue Shopping</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Customer Orders & Live Sub-Order Tracking Modal -->
+    <div id="customerOrdersModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 relative max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+                <h2 class="text-lg font-black">My Orders &amp; Live Vendor Tracking</h2>
+                <button onclick="closeModal('customerOrdersModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs font-bold">✕</button>
+            </div>
+            <div id="customerOrdersContainer" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- 4. Wishlist Modal -->
+    <div id="wishlistModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 relative max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+                <h2 class="text-lg font-black">Saved Wishlist Items</h2>
+                <button onclick="closeModal('wishlistModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs font-bold">✕</button>
+            </div>
+            <div id="wishlistContainer" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- 5. Product Compare Modal -->
+    <div id="compareModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-3xl w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 relative max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+                <h2 class="text-lg font-black">Side-by-Side Product Comparison</h2>
+                <button onclick="closeModal('compareModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs font-bold">✕</button>
+            </div>
+            <div id="compareContainer" class="overflow-x-auto"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ============================================================ -->
+    <!-- MARKETPLACE JAVASCRIPT ENGINE                                -->
+    <!-- ============================================================ -->
+    <script>
+        // All 18 Departments with Icons & Sub-Categories
+        const CATEGORIES = [
+            { name: "Electronics", icon: "🎧", subs: ["Audio & Headphones", "Cameras", "Smart Home"] },
+            { name: "Mobiles & Accessories", icon: "📱", subs: ["Smartphones", "Cases", "Chargers & Cables"] },
+            { name: "Computers & Laptops", icon: "💻", subs: ["Ultrabooks", "Mechanical Keyboards", "Monitors"] },
+            { name: "Men's Fashion", icon: "👟", subs: ["Sneakers", "Jackets", "Casual Shirts"] },
+            { name: "Women's Fashion", icon: "👜", subs: ["Handbags", "Dresses", "Activewear"] },
+            { name: "Kids & Baby", icon: "🧸", subs: ["Learning", "Strollers", "Baby Apparel"] },
+            { name: "Home & Kitchen", icon: "☕", subs: ["Coffee Makers", "Air Fryers", "Cookware"] },
+            { name: "Furniture", icon: "🪑", subs: ["Ergonomic Chairs", "Standing Desks", "Sofas"] },
+            { name: "Beauty & Personal Care", icon: "✨", subs: ["Skincare Serums", "Hair Styling", "Fragrances"] },
+            { name: "Health & Wellness", icon: "💪", subs: ["Massage Guns", "Fitness Trackers", "Vitamins"] },
+            { name: "Groceries", icon: "🥑", subs: ["Organic Coffee", "Olive Oil", "Healthy Snacks"] },
+            { name: "Sports & Outdoors", icon: "⛺", subs: ["Camping Tents", "Dumbbells", "Cycling"] },
+            { name: "Toys & Games", icon: "🚁", subs: ["RC Drones", "STEM Kits", "Board Games"] },
+            { name: "Books & Stationery", icon: "📚", subs: ["Tech & Business", "Fountain Pens", "Notebooks"] },
+            { name: "Automotive", icon: "🚗", subs: ["Dash Cams", "Tire Inflators", "Car Care"] },
+            { name: "Jewelry & Watches", icon: "⌚", subs: ["Chronographs", "Smartwatches", "Sterling Silver"] },
+            { name: "Pet Supplies", icon: "🐾", subs: ["Automatic Feeders", "Orthopedic Beds", "Toys"] },
+            { name: "Tools & Hardware", icon: "🛠️", subs: ["Cordless Drills", "Laser Levels", "Toolkits"] }
+        ];
+
+        // 5 Verified Marketplace Vendors
+        let vendors = [
+            { id: "v1", name: "NovaTech Official", slug: "novatech", rating: 4.9, sales: 4820, wallet: 3420.50, status: "approved", badge: "Mall" },
+            { id: "v2", name: "UrbanStyle Collective", slug: "urbanstyle", rating: 4.8, sales: 3190, wallet: 1890.00, status: "approved", badge: "Mall" },
+            { id: "v3", name: "HomeCraft Studio", slug: "homecraft", rating: 4.7, sales: 2150, wallet: 1240.75, status: "approved", badge: "Verified" },
+            { id: "v4", name: "VitalGlow & Fit", slug: "vitalglow", rating: 4.9, sales: 5410, wallet: 2780.20, status: "approved", badge: "Mall" },
+            { id: "v5", name: "Apex Gear & Auto", slug: "apexgear", rating: 4.6, sales: 1640, wallet: 960.00, status: "approved", badge: "Verified" }
+        ];
+
+        // Rich Multi-Category Product Catalog (4 products per category across all 18 Categories = 72 products)
+        let products = [
+            // 1. Electronics
+            { id: 101, name: "Sony WH-1000XM5 Noise Canceling Headphones", category: "Electronics", subCategory: "Audio & Headphones", brand: "Sony", vendorId: "v1", price: 329.99, comparePrice: 399.99, stock: 18, rating: 4.9, reviewsCount: 342, sold: 1290, isFlash: true, variants: ["Matte Black", "Platinum Silver"], image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80", desc: "Industry-leading noise cancellation with 8 microphones, 30-hour battery life, and crystal-clear hands-free calling." },
+            { id: 1012, name: "Bose SoundLink Revolve+ II Bluetooth Speaker", category: "Electronics", subCategory: "Audio & Headphones", brand: "Bose", vendorId: "v1", price: 249.00, comparePrice: 299.00, stock: 22, rating: 4.8, reviewsCount: 210, sold: 840, isFlash: false, variants: ["Triple Black", "Luxe Silver"], image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=700&q=80", desc: "True 360-degree wireless sound with water-resistant aluminum body and 17-hour battery." },
+            { id: 1013, name: "Sony Alpha a7 IV Full-Frame Mirrorless Camera", category: "Electronics", subCategory: "Cameras", brand: "Sony", vendorId: "v1", price: 2199.00, comparePrice: 2499.00, stock: 6, rating: 4.9, reviewsCount: 158, sold: 320, isFlash: false, variants: ["Body Only", "With 28-70mm Lens"], image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=700&q=80", desc: "33MP Exmor R full-frame sensor with 4K 60p 10-bit video and real-time Eye AF." },
+            { id: 1014, name: "Google Nest Hub Max 10-Inch Smart Display", category: "Electronics", subCategory: "Smart Home", brand: "Google", vendorId: "v3", price: 179.00, comparePrice: 229.00, stock: 30, rating: 4.7, reviewsCount: 412, sold: 1450, isFlash: false, variants: ["Chalk", "Charcoal"], image: "https://images.unsplash.com/photo-1558089687-f282ffcbc126?auto=format&fit=crop&w=700&q=80", desc: "Smart home controller with built-in Nest Cam, stereo speakers, and Google Assistant." },
+
+            // 2. Mobiles & Accessories
+            { id: 102, name: "iPhone 16 Pro MagSafe Carbon Aramid Case", category: "Mobiles & Accessories", subCategory: "Cases", brand: "Pitaka", vendorId: "v1", price: 49.99, comparePrice: 69.99, stock: 45, rating: 4.8, reviewsCount: 215, sold: 980, isFlash: false, variants: ["600D Black/Grey", "Sunset Weave"], image: "https://images.unsplash.com/photo-1601593346740-925612772716?auto=format&fit=crop&w=700&q=80", desc: "Ultra-thin 0.95mm aerospace-grade aramid fiber case with integrated MagSafe N52SH magnets." },
+            { id: 1022, name: "Samsung Galaxy S24 Ultra 5G (512GB Titanium)", category: "Mobiles & Accessories", subCategory: "Smartphones", brand: "Samsung", vendorId: "v1", price: 1149.00, comparePrice: 1299.00, stock: 14, rating: 4.9, reviewsCount: 530, sold: 1620, isFlash: true, variants: ["Titanium Gray", "Titanium Black"], image: "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=700&q=80", desc: "200MP quad telephoto camera, built-in S Pen, and Snapdragon 8 Gen 3 for Galaxy." },
+            { id: 1023, name: "Anker Prime 100W 3-Port GaN Fast Wall Charger", category: "Mobiles & Accessories", subCategory: "Chargers & Cables", brand: "Anker", vendorId: "v1", price: 64.99, comparePrice: 84.99, stock: 60, rating: 4.9, reviewsCount: 680, sold: 3400, isFlash: false, variants: ["Space Black", "Silver"], image: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=700&q=80", desc: "Compact foldable 100W GaN charger capable of fast-charging laptops, tablets, and phones simultaneously." },
+            { id: 1024, name: "Belkin BoostCharge Pro 3-in-1 Qi2 Wireless Dock", category: "Mobiles & Accessories", subCategory: "Chargers & Cables", brand: "Belkin", vendorId: "v1", price: 119.99, comparePrice: 149.99, stock: 25, rating: 4.7, reviewsCount: 195, sold: 760, isFlash: false, variants: ["Matte Black", "White"], image: "https://images.unsplash.com/photo-1615526675159-e248c3021d3f?auto=format&fit=crop&w=700&q=80", desc: "15W fast wireless charging stand for iPhone, Apple Watch, and AirPods." },
+
+            // 3. Computers & Laptops
+            { id: 103, name: "Keychron Q1 Pro Wireless Custom Mechanical Keyboard", category: "Computers & Laptops", subCategory: "Mechanical Keyboards", brand: "Keychron", vendorId: "v1", price: 189.00, comparePrice: 219.00, stock: 12, rating: 4.9, reviewsCount: 178, sold: 640, isFlash: true, variants: ["Carbon Black - Brown Switch", "Shell White - Red Switch"], image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=700&q=80", desc: "Full CNC machined aluminum 75% QMK/VIA wireless mechanical keyboard with double-gasket design." },
+            { id: 1032, name: "MacBook Pro 14-Inch M3 Pro (18GB RAM, 512GB SSD)", category: "Computers & Laptops", subCategory: "Ultrabooks", brand: "Apple", vendorId: "v1", price: 1799.00, comparePrice: 1999.00, stock: 8, rating: 5.0, reviewsCount: 410, sold: 920, isFlash: false, variants: ["Space Black", "Silver"], image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=700&q=80", desc: "Liquid Retina XDR display, 18-hour battery life, and blazing M3 Pro silicon." },
+            { id: 1033, name: "LG UltraGear 27-Inch QHD 180Hz IPS Gaming Monitor", category: "Computers & Laptops", subCategory: "Monitors", brand: "LG", vendorId: "v1", price: 299.99, comparePrice: 379.99, stock: 19, rating: 4.8, reviewsCount: 312, sold: 1150, isFlash: false, variants: ["27-Inch QHD", "32-Inch QHD"], image: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=700&q=80", desc: "1ms GtG response time, NVIDIA G-SYNC compatible, and 99% sRGB color gamut." },
+            { id: 1034, name: "Dell XPS 13 OLED Evo Ultrabook Laptop", category: "Computers & Laptops", subCategory: "Ultrabooks", brand: "Dell", vendorId: "v1", price: 1249.00, comparePrice: 1449.00, stock: 11, rating: 4.7, reviewsCount: 164, sold: 540, isFlash: false, variants: ["16GB/512GB Graphite", "32GB/1TB Platinum"], image: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=700&q=80", desc: "Featherweight CNC aluminum chassis with 3.5K InfinityEdge OLED touch display." },
+
+            // 4. Men's Fashion
+            { id: 104, name: "AeroKnit Ultralight Performance Running Sneakers", category: "Men's Fashion", subCategory: "Sneakers", brand: "Nike", vendorId: "v2", price: 119.50, comparePrice: 155.00, stock: 28, rating: 4.7, reviewsCount: 410, sold: 1820, isFlash: true, variants: ["US 9 / Crimson", "US 10 / Crimson", "US 11 / Obsidian"], image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80", desc: "Breathable engineered mesh upper paired with dual-density responsive foam cushioning." },
+            { id: 1042, name: "Water-Resistant Alpine Tech Bomber Jacket", category: "Men's Fashion", subCategory: "Jackets", brand: "Uniqlo", vendorId: "v2", price: 89.00, comparePrice: 120.00, stock: 34, rating: 4.8, reviewsCount: 245, sold: 1120, isFlash: false, variants: ["Olive Green / M", "Olive Green / L", "Matte Navy / XL"], image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80", desc: "Windproof matte shell with recycled thermal fill and storm cuffs." },
+            { id: 1043, name: "Tailored Organic Oxford Button-Down Casual Shirt", category: "Men's Fashion", subCategory: "Casual Shirts", brand: "Ralph Lauren", vendorId: "v2", price: 68.00, comparePrice: 95.00, stock: 42, rating: 4.7, reviewsCount: 188, sold: 940, isFlash: false, variants: ["Sky Blue / M", "Crisp White / L", "Charcoal / L"], image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=700&q=80", desc: "Garment-washed 100% combed organic cotton Oxford cloth with mother-of-pearl buttons." },
+            { id: 1044, name: "Heritage Selvedge Raw Denim Trucker Jacket", category: "Men's Fashion", subCategory: "Jackets", brand: "Levi's", vendorId: "v2", price: 112.00, comparePrice: 148.00, stock: 19, rating: 4.9, reviewsCount: 310, sold: 870, isFlash: false, variants: ["Indigo Rinse / M", "Indigo Rinse / L"], image: "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?auto=format&fit=crop&w=700&q=80", desc: "14oz Japanese selvedge cotton denim with antique copper shank buttons." },
+
+            // 5. Women's Fashion
+            { id: 105, name: "Milano Structured Vegan Leather Crossbody Tote", category: "Women's Fashion", subCategory: "Handbags", brand: "Coach", vendorId: "v2", price: 145.00, comparePrice: 195.00, stock: 16, rating: 4.8, reviewsCount: 164, sold: 730, isFlash: false, variants: ["Cognac Tan", "Jet Black", "Ivory Cream"], image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=80", desc: "Handcrafted pebble-grain tote bag with detachable shoulder strap and gold-tone hardware." },
+            { id: 1052, name: "Pleated Silk-Blend Midi Wrap Summer Dress", category: "Women's Fashion", subCategory: "Dresses", brand: "Zara", vendorId: "v2", price: 79.50, comparePrice: 110.00, stock: 27, rating: 4.8, reviewsCount: 290, sold: 1480, isFlash: false, variants: ["Emerald / S", "Champagne / M", "Terracotta / L"], image: "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=700&q=80", desc: "Flowing breathable drape silhouette with adjustable waist tie and concealed pockets." },
+            { id: 1053, name: "SculptFlex High-Waist Seamless Yoga & Gym Set", category: "Women's Fashion", subCategory: "Activewear", brand: "Lululemon", vendorId: "v2", price: 94.00, comparePrice: 128.00, stock: 38, rating: 4.9, reviewsCount: 512, sold: 2390, isFlash: false, variants: ["Sage Green / S", "Mocha / M", "Midnight / L"], image: "https://images.unsplash.com/photo-1518310383802-640c2de311b2?auto=format&fit=crop&w=700&q=80", desc: "Four-way stretch squat-proof buttery soft fabric with moisture-wicking compression." },
+            { id: 1054, name: "Siena Quilted Chain-Strap Evening Shoulder Bag", category: "Women's Fashion", subCategory: "Handbags", brand: "Kate Spade", vendorId: "v2", price: 165.00, comparePrice: 220.00, stock: 12, rating: 4.7, reviewsCount: 132, sold: 490, isFlash: false, variants: ["Blush Pink", "Noir Black"], image: "https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&w=700&q=80", desc: "Diamond-quilted Nappa leather finish with convertible brushed brass chain strap." },
+
+            // 6. Kids & Baby
+            { id: 106, name: "Montessori Wooden Sensory Activity Cube & Train Set", category: "Kids & Baby", subCategory: "Learning", brand: "Melissa & Doug", vendorId: "v3", price: 44.99, comparePrice: 59.99, stock: 32, rating: 4.9, reviewsCount: 290, sold: 1120, isFlash: false, variants: ["Natural Beechwood"], image: "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&w=700&q=80", desc: "Non-toxic water-based painted wooden educational toy set designed for toddlers aged 1-4." },
+            { id: 1062, name: "AeroLite One-Hand Fold Compact Travel Baby Stroller", category: "Kids & Baby", subCategory: "Strollers", brand: "UPPAbaby", vendorId: "v3", price: 249.00, comparePrice: 319.00, stock: 14, rating: 4.8, reviewsCount: 185, sold: 610, isFlash: false, variants: ["Charcoal Melange", "Sandstone"], image: "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=700&q=80", desc: "Cabin-approved 6.2kg lightweight aluminum stroller with UPF 50+ canopy and all-wheel suspension." },
+            { id: 1063, name: "Organic Bamboo Cotton 5-Piece Newborn Baby Apparel Set", category: "Kids & Baby", subCategory: "Baby Apparel", brand: "Carter's", vendorId: "v2", price: 36.00, comparePrice: 48.00, stock: 55, rating: 4.9, reviewsCount: 410, sold: 1950, isFlash: false, variants: ["0-3 Months", "3-6 Months", "6-12 Months"], image: "https://images.unsplash.com/photo-1522771930-78848d9293e8?auto=format&fit=crop&w=700&q=80", desc: "Hypoallergenic, ultra-soft breathable organic cotton bodysuits, pants, and knotted beanie." },
+            { id: 1064, name: "Interactive Magnetic Solar System Wooden Learning Board", category: "Kids & Baby", subCategory: "Learning", brand: "Hape", vendorId: "v3", price: 32.50, comparePrice: 42.00, stock: 40, rating: 4.8, reviewsCount: 148, sold: 780, isFlash: false, variants: ["Ages 3+"], image: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=700&q=80", desc: "Hands-on planetary puzzle with LED sun core and illustrated astronomy flashcards." },
+
+            // 7. Home & Kitchen
+            { id: 107, name: "Barista Pro 15-Bar Espresso & Cappuccino Machine", category: "Home & Kitchen", subCategory: "Coffee Makers", brand: "Breville", vendorId: "v3", price: 449.00, comparePrice: 549.00, stock: 9, rating: 4.9, reviewsCount: 512, sold: 890, isFlash: true, variants: ["Brushed Stainless", "Matte Black"], image: "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=700&q=80", desc: "ThermoJet heating system ready in 3 seconds with integrated conical burr grinder and microfoam steam wand." },
+            { id: 1072, name: "Ninja Foodi DualZone 8-Quart Digital Air Fryer", category: "Home & Kitchen", subCategory: "Air Fryers", brand: "Ninja", vendorId: "v3", price: 159.99, comparePrice: 199.99, stock: 26, rating: 4.9, reviewsCount: 830, sold: 3420, isFlash: false, variants: ["8-Quart Black", "10-Quart XL"], image: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=700&q=80", desc: "2 independent baskets let you cook 2 foods, 2 ways, and finish at the exact same time." },
+            { id: 1073, name: "Tri-Ply Stainless Steel 10-Piece Induction Cookware Set", category: "Home & Kitchen", subCategory: "Cookware", brand: "All-Clad", vendorId: "v3", price: 289.00, comparePrice: 369.00, stock: 15, rating: 4.8, reviewsCount: 274, sold: 670, isFlash: false, variants: ["10-Piece Set"], image: "https://images.unsplash.com/photo-1584990347449-a2d4c2c044c9?auto=format&fit=crop&w=700&q=80", desc: "Heavy-gauge aluminum core bonded between stainless steel layers for warp-free even heating." },
+            { id: 1074, name: "Precision Variable-Temperature Electric Pour-Over Kettle", category: "Home & Kitchen", subCategory: "Coffee Makers", brand: "Fellow", vendorId: "v3", price: 135.00, comparePrice: 165.00, stock: 22, rating: 4.9, reviewsCount: 390, sold: 1210, isFlash: false, variants: ["Matte Black", "Warm Copper"], image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=700&q=80", desc: "Degree-by-degree PID temperature control with precision gooseneck spout and 60-minute hold mode." },
+
+            // 8. Furniture
+            { id: 108, name: "ErgoMaster Pro Mesh Office Chair with Lumbar Support", category: "Furniture", subCategory: "Ergonomic Chairs", brand: "Herman Miller", vendorId: "v3", price: 389.00, comparePrice: 499.00, stock: 7, rating: 4.8, reviewsCount: 198, sold: 450, isFlash: false, variants: ["Graphite Mesh", "Slate Grey"], image: "https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?auto=format&fit=crop&w=700&q=80", desc: "4D adjustable armrests, adaptive dynamic lumbar cradle, and breathable elastomeric mesh." },
+            { id: 1082, name: "FlexiSpot Dual-Motor Bamboo Electric Standing Desk", category: "Furniture", subCategory: "Standing Desks", brand: "FlexiSpot", vendorId: "v3", price: 429.00, comparePrice: 529.00, stock: 13, rating: 4.9, reviewsCount: 345, sold: 890, isFlash: false, variants: ["55x28 Natural Bamboo", "60x30 Walnut"], image: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=700&q=80", desc: "Whisper-quiet dual motors with 4 programmable height presets and built-in USB-C charging." },
+            { id: 1083, name: "Nordic Velvet 3-Seater Mid-Century Modern Sofa", category: "Furniture", subCategory: "Sofas", brand: "West Elm", vendorId: "v3", price: 899.00, comparePrice: 1150.00, stock: 5, rating: 4.7, reviewsCount: 118, sold: 240, isFlash: false, variants: ["Emerald Velvet", "Camel Linen"], image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=700&q=80", desc: "Kiln-dried solid oak frame, high-resiliency foam cushions, and stain-resistant performance velvet." },
+            { id: 1084, name: "CloudRest Active-Mesh Task Chair with Headrest", category: "Furniture", subCategory: "Ergonomic Chairs", brand: "Steelcase", vendorId: "v3", price: 279.00, comparePrice: 349.00, stock: 16, rating: 4.7, reviewsCount: 160, sold: 520, isFlash: false, variants: ["Obsidian Black", "Arctic Grey"], image: "https://images.unsplash.com/photo-1580480055273-228ff5388ef8?auto=format&fit=crop&w=700&q=80", desc: "Synchro-tilt recline mechanism with adjustable headrest and waterfall seat edge." },
+
+            // 9. Beauty & Personal Care
+            { id: 109, name: "Botanical 15% Vitamin C + Ferulic Radiance Serum", category: "Beauty & Personal Care", subCategory: "Skincare Serums", brand: "The Ordinary", vendorId: "v4", price: 34.00, comparePrice: 48.00, stock: 64, rating: 4.8, reviewsCount: 740, sold: 3900, isFlash: false, variants: ["30ml Dropper", "60ml Value Bottle"], image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=700&q=80", desc: "Clinical antioxidant brightening serum that targets uneven skin tone, dark spots, and fine lines." },
+            { id: 1092, name: "Supersonic Ionic Fast-Drying Hair Styling Dryer", category: "Beauty & Personal Care", subCategory: "Hair Styling", brand: "Dyson", vendorId: "v4", price: 349.00, comparePrice: 429.00, stock: 11, rating: 4.9, reviewsCount: 620, sold: 1540, isFlash: false, variants: ["Fuchsia/Iron", "Prussian Blue/Copper"], image: "https://images.unsplash.com/photo-1522338242992-e1a54906a8da?auto=format&fit=crop&w=700&q=80", desc: "Intelligent heat control measures air temperature 40 times a second to prevent extreme heat damage." },
+            { id: 1093, name: "Santal & Cedarwood Eau de Parfum (100ml)", category: "Beauty & Personal Care", subCategory: "Fragrances", brand: "Le Labo", vendorId: "v4", price: 145.00, comparePrice: 180.00, stock: 24, rating: 4.8, reviewsCount: 315, sold: 980, isFlash: false, variants: ["50ml", "100ml"], image: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=700&q=80", desc: "Warm unisex woody fragrance blending Australian sandalwood, cardamom, iris, and amber." },
+            { id: 1094, name: "Hyaluronic Acid + Ceramide Barrier Repair Serum", category: "Beauty & Personal Care", subCategory: "Skincare Serums", brand: "La Roche-Posay", vendorId: "v4", price: 39.50, comparePrice: 52.00, stock: 48, rating: 4.9, reviewsCount: 510, sold: 2740, isFlash: false, variants: ["30ml"], image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=700&q=80", desc: "Multi-molecular hyaluronic acid complex that deeply hydrates and plumps dehydrated skin." },
+
+            // 10. Health & Wellness
+            { id: 110, name: "Theragun Mini 2.0 Deep Tissue Percussion Massager", category: "Health & Wellness", subCategory: "Massage Guns", brand: "Therabody", vendorId: "v4", price: 179.00, comparePrice: 199.00, stock: 21, rating: 4.7, reviewsCount: 310, sold: 1410, isFlash: false, variants: ["Desert Rose", "Black"], image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=700&q=80", desc: "20% smaller, 30% lighter portable percussion therapy device with QuietForce brushless motor." },
+            { id: 1102, name: "Garmin Venu 3 AMOLED GPS Health & Fitness Tracker", category: "Health & Wellness", subCategory: "Fitness Trackers", brand: "Garmin", vendorId: "v4", price: 399.00, comparePrice: 449.00, stock: 15, rating: 4.9, reviewsCount: 280, sold: 860, isFlash: false, variants: ["Slate Black", "Whitestone Gold"], image: "https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=700&q=80", desc: "14-day battery life, sleep coach, HRV status, ECG app, and 30+ built-in sports apps." },
+            { id: 1103, name: "Triple-Strength Omega-3 Fish Oil + D3 Vitamins (180 Softgels)", category: "Health & Wellness", subCategory: "Vitamins", brand: "Nordic Naturals", vendorId: "v4", price: 42.00, comparePrice: 54.00, stock: 75, rating: 4.9, reviewsCount: 640, sold: 3200, isFlash: false, variants: ["180 Softgels"], image: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=700&q=80", desc: "Molecularly distilled wild-caught EPA & DHA formula supporting heart, brain, and joint health." },
+            { id: 1104, name: "Bio-Active Magnesium Glycinate & Ashwagandha Complex", category: "Health & Wellness", subCategory: "Vitamins", brand: "Thorne", vendorId: "v4", price: 34.50, comparePrice: 44.00, stock: 52, rating: 4.8, reviewsCount: 390, sold: 1940, isFlash: false, variants: ["90 Capsules"], image: "https://images.unsplash.com/photo-1550572017-edd951aa8f72?auto=format&fit=crop&w=700&q=80", desc: "High-absorption chelated magnesium for deep restorative sleep and stress recovery." },
+
+            // 11. Groceries
+            { id: 111, name: "Single-Origin Ethiopian Yirgacheffe Whole Bean Coffee (1kg)", category: "Groceries", subCategory: "Organic Coffee", brand: "Blue Bottle", vendorId: "v4", price: 38.50, comparePrice: 45.00, stock: 50, rating: 4.9, reviewsCount: 420, sold: 2600, isFlash: false, variants: ["Whole Bean", "Espresso Grind"], image: "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=700&q=80", desc: "Small-batch medium roast organic Arabica coffee beans with floral jasmine and bergamot tasting notes." },
+            { id: 1112, name: "Cold-Pressed Organic Extra Virgin Olive Oil (750ml)", category: "Groceries", subCategory: "Olive Oil", brand: "California Olive Ranch", vendorId: "v4", price: 26.99, comparePrice: 34.00, stock: 68, rating: 4.8, reviewsCount: 315, sold: 2150, isFlash: false, variants: ["750ml Dark Glass"], image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=700&q=80", desc: "First-harvest cold-pressed extra virgin olive oil rich in polyphenols and fruity aroma." },
+            { id: 1113, name: "Artisan Raw Mixed Nuts, Dried Figs & Dark Cacao Snacks Box", category: "Groceries", subCategory: "Healthy Snacks", brand: "Whole Harvest", vendorId: "v4", price: 29.00, comparePrice: 36.00, stock: 44, rating: 4.7, reviewsCount: 190, sold: 1340, isFlash: false, variants: ["12-Pack Variety"], image: "https://images.unsplash.com/photo-1599599810769-bcde5a160d32?auto=format&fit=crop&w=700&q=80", desc: "Zero refined sugar, non-GMO roasted almonds, cashews, walnuts, and 72% dark chocolate nibs." },
+            { id: 1114, name: "Ceremonial Grade Uji Matcha Organic Green Tea Tin (100g)", category: "Groceries", subCategory: "Organic Coffee", brand: "Ippodo", vendorId: "v4", price: 44.00, comparePrice: 55.00, stock: 33, rating: 4.9, reviewsCount: 480, sold: 1890, isFlash: false, variants: ["100g Tin"], image: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=700&q=80", desc: "Shade-grown first-harvest Kyoto matcha stone-ground for vibrant umami flavor." },
+
+            // 12. Sports & Outdoors
+            { id: 112, name: "Alpine 2-Person Ultralight Waterproof Backpacking Tent", category: "Sports & Outdoors", subCategory: "Camping Tents", brand: "North Face", vendorId: "v5", price: 215.00, comparePrice: 275.00, stock: 14, rating: 4.8, reviewsCount: 185, sold: 520, isFlash: false, variants: ["Forest Green", "Saffron Yellow"], image: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=700&q=80", desc: "3000mm hydrostatic head ripstop nylon rainfly, DAC Featherlite poles, total trail weight 1.45kg." },
+            { id: 1122, name: "SelectTech 552 Adjustable Dumbbells Pair (5-52.5 lbs)", category: "Sports & Outdoors", subCategory: "Dumbbells", brand: "Bowflex", vendorId: "v5", price: 349.00, comparePrice: 429.00, stock: 10, rating: 4.9, reviewsCount: 540, sold: 1420, isFlash: false, variants: ["Pair (5-52.5 lbs)"], image: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=700&q=80", desc: "Replaces 15 sets of weights with a quick turn of the dial for space-saving home strength training." },
+            { id: 1123, name: "AeroVent MIPS Carbon Road & Gravel Cycling Helmet", category: "Sports & Outdoors", subCategory: "Cycling", brand: "Giro", vendorId: "v5", price: 139.00, comparePrice: 175.00, stock: 23, rating: 4.8, reviewsCount: 165, sold: 690, isFlash: false, variants: ["Medium / Matte White", "Large / Stealth Black"], image: "https://images.unsplash.com/photo-1557803175-2f8c40f3b1e0?auto=format&fit=crop&w=700&q=80", desc: "Wind-tunnel tested aerodynamic vents with rotational impact protection and Roc Loc 5 fit system." },
+            { id: 1124, name: "Summit 4-Season Insulated Sleeping Pad & Pillow Bundle", category: "Sports & Outdoors", subCategory: "Camping Tents", brand: "Therm-a-Rest", vendorId: "v5", price: 129.00, comparePrice: 160.00, stock: 19, rating: 4.7, reviewsCount: 142, sold: 480, isFlash: false, variants: ["Regular", "Large"], image: "https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&w=700&q=80", desc: "R-value 4.5 reflective thermal barrier packs down to the size of a 1-liter water bottle." },
+
+            // 13. Toys & Games
+            { id: 113, name: "DJI Mini 4K Fly More Combo Camera Drone", category: "Toys & Games", subCategory: "RC Drones", brand: "DJI", vendorId: "v1", price: 399.00, comparePrice: 449.00, stock: 11, rating: 4.9, reviewsCount: 620, sold: 1750, isFlash: false, variants: ["Standard Kit", "Fly More 3-Battery Combo"], image: "https://images.unsplash.com/photo-1507582020474-9a35b7d455d9?auto=format&fit=crop&w=700&q=80", desc: "Under 249g ultralight foldable drone with 3-axis gimbal 4K UHD camera and 10km HD video transmission." },
+            { id: 1132, name: "Programmable 6-DOF Robotics Arm STEM Engineering Kit", category: "Toys & Games", subCategory: "STEM Kits", brand: "Makeblock", vendorId: "v1", price: 129.00, comparePrice: 159.00, stock: 22, rating: 4.8, reviewsCount: 215, sold: 830, isFlash: false, variants: ["Arduino & Scratch Edition"], image: "https://images.unsplash.com/photo-1535378917042-10a22c95931a?auto=format&fit=crop&w=700&q=80", desc: "Anodized aluminum servo robotic arm teaching Python, C++, and block-based coding." },
+            { id: 1133, name: "Catan 3D Collector's Edition Strategy Board Game", category: "Toys & Games", subCategory: "Board Games", brand: "Catan Studio", vendorId: "v3", price: 149.00, comparePrice: 189.00, stock: 14, rating: 4.9, reviewsCount: 340, sold: 920, isFlash: false, variants: ["Collector's Box"], image: "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?auto=format&fit=crop&w=700&q=80", desc: "Hand-sculpted, hand-painted 3D terrain hex tiles for immersive tabletop strategy nights." },
+            { id: 1134, name: "FPV Brushless Racing RC Drone with HD Goggles", category: "Toys & Games", subCategory: "RC Drones", brand: "BetaFPV", vendorId: "v1", price: 249.00, comparePrice: 299.00, stock: 9, rating: 4.7, reviewsCount: 130, sold: 410, isFlash: false, variants: ["RTF Kit"], image: "https://images.unsplash.com/photo-1527977966376-1c8408f9f108?auto=format&fit=crop&w=700&q=80", desc: "Ready-to-fly cinewhoop drone with prop guards, 5.8GHz goggles, and ELRS controller." },
+
+            // 14. Books & Stationery
+            { id: 114, name: "Designing Data-Intensive Applications (Hardcover Edition)", category: "Books & Stationery", subCategory: "Tech & Business", brand: "O'Reilly", vendorId: "v3", price: 46.99, comparePrice: 59.99, stock: 37, rating: 5.0, reviewsCount: 890, sold: 4200, isFlash: false, variants: ["Hardcover", "Paperback"], image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=700&q=80", desc: "The definitive engineering guide to reliable, scalable, and maintainable distributed systems." },
+            { id: 1142, name: "Lamy 2000 Makrolon Piston Fountain Pen (14K Gold Nib)", category: "Books & Stationery", subCategory: "Fountain Pens", brand: "Lamy", vendorId: "v3", price: 185.00, comparePrice: 225.00, stock: 18, rating: 4.9, reviewsCount: 260, sold: 740, isFlash: false, variants: ["Fine Nib", "Medium Nib"], image: "https://images.unsplash.com/photo-1585336261022-680e295ce3fe?auto=format&fit=crop&w=700&q=80", desc: "Bauhaus-designed brushed fiberglass barrel with platinum-coated 14k gold nib." },
+            { id: 1143, name: "Leuchtturm1917 A5 Dotted Hardcover Bullet Notebooks (3-Pack)", category: "Books & Stationery", subCategory: "Notebooks", brand: "Leuchtturm1917", vendorId: "v3", price: 54.00, comparePrice: 69.00, stock: 45, rating: 4.8, reviewsCount: 410, sold: 1890, isFlash: false, variants: ["Black / Navy / Emerald", "Nordic Pastels"], image: "https://images.unsplash.com/photo-1531346878377-a5be20888e57?auto=format&fit=crop&w=700&q=80", desc: "251 numbered 80gsm fountain-pen friendly pages with expandable pocket and dual ribbon markers." },
+            { id: 1144, name: "Clean Architecture & Pragmatic Programmer Boxed Set", category: "Books & Stationery", subCategory: "Tech & Business", brand: "Pearson", vendorId: "v3", price: 68.00, comparePrice: 85.00, stock: 29, rating: 4.9, reviewsCount: 520, sold: 2100, isFlash: false, variants: ["2-Volume Set"], image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=700&q=80", desc: "Essential software craftsmanship classics for senior engineers and system architects." },
+
+            // 15. Automotive
+            { id: 115, name: "4K Dual Dash Cam Front & Rear with Sony STARVIS Sensor", category: "Automotive", subCategory: "Dash Cams", brand: "Viofo", vendorId: "v5", price: 159.99, comparePrice: 199.99, stock: 24, rating: 4.7, reviewsCount: 330, sold: 1180, isFlash: false, variants: ["128GB Bundle", "Camera Only"], image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=700&q=80", desc: "True 4K 2160p front + 1080p rear HDR recording with 5GHz Wi-Fi, GPS logger, and buffered parking mode." },
+            { id: 1152, name: "150PSI Cordless Digital Smart Car Tire Inflator & Jump Starter", category: "Automotive", subCategory: "Tire Inflators", brand: "NOCO", vendorId: "v5", price: 89.99, comparePrice: 119.99, stock: 31, rating: 4.8, reviewsCount: 470, sold: 2150, isFlash: false, variants: ["1000A Peak"], image: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=700&q=80", desc: "Auto-shutoff digital pressure gauge, 1000A lithium jump starter, and 400-lumen emergency LED." },
+            { id: 1153, name: "Graphene Ceramic Spray Coating & Detailing Kit", category: "Automotive", subCategory: "Car Care", brand: "Chemical Guys", vendorId: "v5", price: 54.99, comparePrice: 74.99, stock: 42, rating: 4.8, reviewsCount: 390, sold: 1760, isFlash: false, variants: ["6-Piece Kit"], image: "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=700&q=80", desc: "Hydrophobic SiO2 graphene paint sealant delivering 12+ months of UV and water-beading protection." },
+            { id: 1154, name: "3-Channel 4K Interior + Front + Rear Rideshare Dash Cam", category: "Automotive", subCategory: "Dash Cams", brand: "Vantrue", vendorId: "v5", price: 199.00, comparePrice: 249.00, stock: 16, rating: 4.8, reviewsCount: 210, sold: 740, isFlash: false, variants: ["With Hardwire Kit"], image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=700&q=80", desc: "Infrared cabin night vision plus 4K front and rear coverage with supercapacitor durability." },
+
+            // 16. Jewelry & Watches
+            { id: 116, name: "Seiko Prospex Automatic Diver 200M Stainless Watch", category: "Jewelry & Watches", subCategory: "Chronographs", brand: "Seiko", vendorId: "v2", price: 475.00, comparePrice: 550.00, stock: 5, rating: 4.9, reviewsCount: 275, sold: 610, isFlash: false, variants: ["Deep Blue Dial", "Emerald Green Dial"], image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80", desc: "Caliber 4R36 automatic movement with sapphire crystal, unidirectional ceramic bezel, and 200m water resistance." },
+            { id: 1162, name: "Apple Watch Series 10 GPS 46mm Jet Black Aluminum", category: "Jewelry & Watches", subCategory: "Smartwatches", brand: "Apple", vendorId: "v1", price: 399.00, comparePrice: 429.00, stock: 17, rating: 4.9, reviewsCount: 510, sold: 1840, isFlash: false, variants: ["42mm Starlight", "46mm Jet Black"], image: "https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d?auto=format&fit=crop&w=700&q=80", desc: "Thinnest wide-angle OLED display ever on Apple Watch with sleep apnea alerts and fast charging." },
+            { id: 1163, name: "925 Sterling Silver & Pavé Moissanite Tennis Bracelet", category: "Jewelry & Watches", subCategory: "Sterling Silver", brand: "Pandora", vendorId: "v2", price: 129.00, comparePrice: 175.00, stock: 22, rating: 4.8, reviewsCount: 195, sold: 820, isFlash: false, variants: ["6.5 Inch", "7.5 Inch"], image: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=700&q=80", desc: "Rhodium-plated solid 925 sterling silver set with D-color VVS1 conflict-free moissanite stones." },
+            { id: 1164, name: "Tissot PRX Powermatic 80 Integrated Steel Chronograph", category: "Jewelry & Watches", subCategory: "Chronographs", brand: "Tissot", vendorId: "v2", price: 625.00, comparePrice: 725.00, stock: 8, rating: 4.9, reviewsCount: 310, sold: 540, isFlash: false, variants: ["Ice Blue Waffle", "Navy Waffle"], image: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=700&q=80", desc: "Swiss automatic movement with 80-hour power reserve and iconic 1978 tapered bracelet." },
+
+            // 17. Pet Supplies
+            { id: 117, name: "Smart Wi-Fi Automatic Pet Feeder with HD Camera", category: "Pet Supplies", subCategory: "Automatic Feeders", brand: "PetLibro", vendorId: "v4", price: 89.99, comparePrice: 119.99, stock: 19, rating: 4.7, reviewsCount: 410, sold: 1530, isFlash: false, variants: ["4L White", "4L Charcoal"], image: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=700&q=80", desc: "App-controlled scheduled portion feeding with 1080p night-vision camera and two-way audio." },
+            { id: 1172, name: "Orthopedic Memory Foam Bolster Dog Bed (Washable Cover)", category: "Pet Supplies", subCategory: "Orthopedic Beds", brand: "Casper Pet", vendorId: "v3", price: 79.00, comparePrice: 109.00, stock: 26, rating: 4.9, reviewsCount: 520, sold: 1980, isFlash: false, variants: ["Medium / Slate", "Large / Sand"], image: "https://images.unsplash.com/photo-1591946614720-90a587da4a36?auto=format&fit=crop&w=700&q=80", desc: "7-inch human-grade orthopedic foam base relieving joint pressure for senior and large dogs." },
+            { id: 1173, name: "Interactive Laser & Feather Smart Motion Cat Toy", category: "Pet Supplies", subCategory: "Toys", brand: "Cheerble", vendorId: "v4", price: 34.99, comparePrice: 45.00, stock: 48, rating: 4.7, reviewsCount: 280, sold: 1620, isFlash: false, variants: ["Mint Green"], image: "https://images.unsplash.com/photo-1545249390-6bdfa286032f?auto=format&fit=crop&w=700&q=80", desc: "USB-C rechargeable automatic obstacle-avoiding smart ball with unpredictable play trajectories." },
+            { id: 1174, name: "Stainless Steel Whisper-Quiet Filtered Pet Water Fountain", category: "Pet Supplies", subCategory: "Automatic Feeders", brand: "Catit", vendorId: "v4", price: 42.99, comparePrice: 55.00, stock: 35, rating: 4.8, reviewsCount: 390, sold: 2140, isFlash: false, variants: ["3.2L Stainless"], image: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=700&q=80", desc: "Triple-stage activated carbon filtration keeps water oxygenated, fresh, and whisker-friendly." },
+
+            // 18. Tools & Hardware
+            { id: 118, name: "DeWalt 20V MAX XR Brushless Cordless Drill Driver Kit", category: "Tools & Hardware", subCategory: "Cordless Drills", brand: "DeWalt", vendorId: "v5", price: 169.00, comparePrice: 219.00, stock: 15, rating: 4.9, reviewsCount: 680, sold: 2340, isFlash: false, variants: ["2x 2.0Ah Batteries", "2x 5.0Ah PowerStack"], image: "https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=700&q=80", desc: "High-efficiency brushless motor delivers 57% more runtime with 3-mode LED work light and heavy-duty chuck." },
+            { id: 1182, name: "Bosch 360° Self-Leveling Green Cross-Line Laser Level", category: "Tools & Hardware", subCategory: "Laser Levels", brand: "Bosch", vendorId: "v5", price: 149.00, comparePrice: 189.00, stock: 21, rating: 4.8, reviewsCount: 310, sold: 1120, isFlash: false, variants: ["With Magnetic Mount"], image: "https://images.unsplash.com/photo-1572981779307-38b8cabb2407?auto=format&fit=crop&w=700&q=80", desc: "4x brighter green-beam laser lines with ±1/8 inch accuracy at 30 ft and IP54 dust/water protection." },
+            { id: 1183, name: "168-Piece Chrome Vanadium Mechanics Socket & Wrench Toolkit", category: "Tools & Hardware", subCategory: "Toolkits", brand: "Craftsman", vendorId: "v5", price: 119.00, comparePrice: 159.00, stock: 28, rating: 4.9, reviewsCount: 490, sold: 1850, isFlash: false, variants: ["168-Piece Case"], image: "https://images.unsplash.com/photo-1530124566582-a618bc2615dc?auto=format&fit=crop&w=700&q=80", desc: "72-tooth quick-release ratchets, SAE & metric deep sockets, hex keys, and blow-molded carry case." },
+            { id: 1184, name: "Milwaukee M18 FUEL 1/4-Inch Hex Brushless Impact Driver", category: "Tools & Hardware", subCategory: "Cordless Drills", brand: "Milwaukee", vendorId: "v5", price: 179.00, comparePrice: 229.00, stock: 12, rating: 4.9, reviewsCount: 540, sold: 1960, isFlash: false, variants: ["Tool + 5.0Ah Battery"], image: "https://images.unsplash.com/photo-1581147036324-c17ac41dfa6c?auto=format&fit=crop&w=700&q=80", desc: "Delivers 2,000 in-lbs of fastening torque and 3,900 RPM with 4-Mode Drive Control." }
+        ];
+
+        // Hero Slides
+        const HERO_SLIDES = [
+            { badge: "11.11 GLOBAL MARKETPLACE", title: "Shop 18 Departments From Verified Flagship Vendors.", sub: "Split-cart multi-vendor checkout, instant Stripe & COD payments, and live sub-order tracking.", cta: "Explore Catalog", img: "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=700&q=80" },
+            { badge: "TECH & COMPUTING EXPO", title: "Up to 35% Off Laptops, Audio & Smart Gear.", sub: "Direct from NovaTech Official with 2-year warranty and free express delivery.", cta: "Shop Electronics", img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80" },
+            { badge: "BECOME A SELLER", title: "Launch Your Storefront on MarketPro Today.", sub: "Real-time inventory management, automated order splitting, and instant wallet payouts.", cta: "Open Vendor Dashboard", img: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=700&q=80" }
+        ];
+
+        // Global State
+        let cart = [];
+        let wishlist = [101, 107];
+        let compareList = [101, 103];
+        let masterOrders = [];
+        let subOrders = [];
+        let coupons = [
+            { code: "WELCOME15", type: "percentage", value: 15 },
+            { code: "SAVE25", type: "fixed", value: 25 }
+        ];
+        let commissionRate = 10;
+        let activeCoupon = null;
+        let activeVendorId = "v1";
+        let currentSlide = 0;
+
+        // Filter State
+        let filterState = { category: "All", subCategory: "All", vendor: "All", maxPrice: 2500, minRating: 0, inStockOnly: false, flashOnly: false, search: "", sort: "featured" };
+
+        function fmt(n) { return "$" + Number(n).toFixed(2); }
+        function getVendor(id) { return vendors.find(v => v.id === id) || vendors[0]; }
+
+        // Initialization
+        function init() {
+            renderHeroSlide();
+            renderMegaMenu();
+            renderCategoryGridStrip();
+            renderFilterOptions();
+            renderTopVendors();
+            renderFlashDeals();
+            renderCatalog();
+            renderCart();
+            updateHeaderBadges();
+            startFlashCountdown();
+        }
+
+        // Theme & Role View Switchers
+        function toggleTheme() {
+            document.documentElement.classList.toggle("dark");
+        }
+
+        function switchRoleView(role) {
+            ["customer", "vendor", "admin"].forEach(r => {
+                document.getElementById(r + "View").classList.toggle("hidden", r !== role);
+                const btn = document.getElementById("roleBtn" + r.charAt(0).toUpperCase() + r.slice(1));
+                if (btn) {
+                    btn.className = r === role
+                        ? "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-500 text-white transition-all"
+                        : "px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition-all";
+                }
+            });
+            if (role === "vendor") renderVendorDashboard();
+            if (role === "admin") renderAdminDashboard();
+        }
+
+        // Hero Banner Slider
+        function setHeroSlide(idx) {
+            currentSlide = idx;
+            renderHeroSlide();
+        }
+
+        function renderHeroSlide() {
+            const s = HERO_SLIDES[currentSlide];
+            document.getElementById("heroSlideContent").innerHTML = `
+                <div class="max-w-xl space-y-4">
+                    <span class="inline-block px-3 py-1 rounded-full bg-brand-500/20 border border-brand-500/40 text-brand-400 text-xs font-extrabold tracking-wider">${s.badge}</span>
+                    <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight">${s.title}</h1>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${s.sub}</p>
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <button onclick="document.getElementById('catalogSection').scrollIntoView({ behavior: 'smooth' })" class="px-6 py-3 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-extrabold uppercase tracking-wider shadow-lg transition-all">${s.cta}</button>
+                        <button onclick="switchRoleView('vendor')" class="px-6 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-xs font-extrabold uppercase tracking-wider transition-all">Seller Center</button>
+                    </div>
+                </div>
+                <img src="${s.img}" alt="Hero Banner" class="w-full md:w-80 lg:w-96 h-52 sm:h-64 object-cover rounded-2xl shadow-2xl border border-white/10">
+            `;
+            [0, 1, 2].forEach(i => {
+                const dot = document.getElementById("slideDot" + i);
+                if (dot) {
+                    dot.className = i === currentSlide
+                        ? "w-6 h-2 rounded-full bg-brand-500 transition-all"
+                        : "w-2 h-2 rounded-full bg-white/40 transition-all";
+                }
+            });
+        }
+
+        // Flash Deals Countdown Timer
+        function startFlashCountdown() {
+            let totalSeconds = 5 * 3600 + 42 * 60 + 19;
+            setInterval(() => {
+                if (totalSeconds <= 0) totalSeconds = 6 * 3600;
+                totalSeconds--;
+                const h = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
+                const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+                const s = String(totalSeconds % 60).padStart(2, "0");
+                const hEl = document.getElementById("cdHours");
+                const mEl = document.getElementById("cdMins");
+                const sEl = document.getElementById("cdSecs");
+                if (hEl) hEl.textContent = h;
+                if (mEl) mEl.textContent = m;
+                if (sEl) sEl.textContent = s;
+            }, 1000);
+        }
+
+        // Mega Menu & Category Strip (Using safe index-based handlers so apostrophes in "Men's Fashion" never break)
+        function toggleMegaMenu() { document.getElementById("megaMenuPanel").classList.toggle("hidden"); }
+
+        function selectCategoryByIndex(idx, subIdx = -1, closeMenu = false, scrollToCatalog = true) {
+            if (idx < 0 || !CATEGORIES[idx]) {
+                filterCategory("All", scrollToCatalog);
+            } else {
+                const cat = CATEGORIES[idx];
+                const subName = subIdx >= 0 && cat.subs[subIdx] ? cat.subs[subIdx] : "All";
+                filterCategory(cat.name, scrollToCatalog, subName);
+            }
+            if (closeMenu) {
+                document.getElementById("megaMenuPanel").classList.add("hidden");
+            }
+        }
+
+        function renderMegaMenu() {
+            document.getElementById("megaMenuGrid").innerHTML = CATEGORIES.map((c, idx) => `
+                <div class="p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
+                    <button type="button" onclick="selectCategoryByIndex(${idx}, -1, true, true)" class="font-extrabold text-slate-900 dark:text-white hover:text-brand-500 flex items-center gap-1.5 text-left">
+                        <span>${c.icon}</span><span>${c.name}</span>
+                    </button>
+                    <ul class="mt-1.5 space-y-1 text-[11px] text-slate-500 pl-5">
+                        ${c.subs.map((sub, sIdx) => `<li><button type="button" onclick="selectCategoryByIndex(${idx}, ${sIdx}, true, true)" class="hover:text-brand-500 text-left">${sub}</button></li>`).join("")}
+                    </ul>
+                </div>
+            `).join("");
+        }
+
+        function renderCategoryGridStrip() {
+            const allActive = filterState.category === "All";
+            const allCard = `
+                <button type="button" onclick="selectCategoryByIndex(-1, -1, false, true)" class="p-3 rounded-2xl border text-center transition-all flex flex-col items-center justify-center gap-1.5 ${allActive ? "bg-brand-50 dark:bg-brand-950/40 border-brand-500 text-brand-600 shadow-xs" : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-brand-500"}">
+                    <span class="text-xl">🛍️</span>
+                    <span class="text-[11px] font-bold line-clamp-1">All Items</span>
+                </button>
+            `;
+            document.getElementById("categoryGridStrip").innerHTML = allCard + CATEGORIES.map((c, idx) => {
+                const active = filterState.category === c.name;
+                return `
+                    <button type="button" onclick="selectCategoryByIndex(${idx}, -1, false, true)" class="p-3 rounded-2xl border text-center transition-all flex flex-col items-center justify-center gap-1.5 ${active ? "bg-brand-50 dark:bg-brand-950/40 border-brand-500 text-brand-600 shadow-xs" : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-brand-500"}">
+                        <span class="text-xl">${c.icon}</span>
+                        <span class="text-[11px] font-bold line-clamp-1">${c.name}</span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function renderFilterOptions() {
+            const catSel = document.getElementById("filterCategorySelect");
+            catSel.innerHTML = "";
+            const allOpt = document.createElement("option");
+            allOpt.value = "All";
+            allOpt.textContent = "All 18 Categories";
+            catSel.appendChild(allOpt);
+            CATEGORIES.forEach(c => {
+                const opt = document.createElement("option");
+                opt.value = c.name;
+                opt.textContent = `${c.icon} ${c.name}`;
+                catSel.appendChild(opt);
+            });
+
+            document.getElementById("filterVendorSelect").innerHTML = `<option value="All">All Verified Vendors</option>` + vendors.filter(v => v.status === "approved").map(v => `<option value="${v.id}">${v.name}</option>`).join("");
+            document.getElementById("vpCategory").innerHTML = CATEGORIES.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+        }
+
+        function renderSubCategoryChips() {
+            const box = document.getElementById("subCategoryFilterBox");
+            const chips = document.getElementById("subCategoryChips");
+            const catObj = CATEGORIES.find(c => c.name === filterState.category);
+            if (!catObj) {
+                box.classList.add("hidden");
+                return;
+            }
+            box.classList.remove("hidden");
+            const options = ["All", ...catObj.subs];
+            chips.innerHTML = "";
+            options.forEach(sub => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                const isSelected = filterState.subCategory === sub;
+                btn.className = isSelected
+                    ? "px-2.5 py-1 rounded-lg bg-brand-500 text-white text-[11px] font-bold"
+                    : "px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-brand-50 text-[11px] font-semibold";
+                btn.textContent = sub;
+                btn.onclick = () => {
+                    filterState.subCategory = sub;
+                    renderSubCategoryChips();
+                    renderCatalog();
+                };
+                chips.appendChild(btn);
+            });
+        }
+
+        function renderTopVendors() {
+            document.getElementById("topVendorsGrid").innerHTML = vendors.filter(v => v.status === "approved").map(v => `
+                <button onclick="filterVendor('${v.id}')" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 text-left transition-all shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2 py-0.5 rounded bg-brand-100 dark:bg-brand-950 text-brand-600 text-[10px] font-black uppercase">${v.badge}</span>
+                        <span class="text-xs font-bold text-amber-500">★ ${v.rating}</span>
+                    </div>
+                    <h3 class="text-sm font-black mt-2 truncate">${v.name}</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">${v.sales.toLocaleString()} orders fulfilled</p>
+                </button>
+            `).join("");
+        }
+
+        // Autocomplete Search
+        function handleSearchInput(val) {
+            const box = document.getElementById("autocompleteDropdown");
+            const q = val.trim().toLowerCase();
+            if (!q) { box.classList.add("hidden"); filterState.search = ""; renderCatalog(); return; }
+            const matches = products.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q)).slice(0, 5);
+            if (matches.length === 0) { box.classList.add("hidden"); return; }
+            box.innerHTML = matches.map(p => `
+                <button onclick="openProductDetail(${p.id}); document.getElementById('autocompleteDropdown').classList.add('hidden')" class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 text-left border-b last:border-0 border-slate-100 dark:border-slate-800">
+                    <img src="${p.image}" class="w-10 h-10 rounded-lg object-cover">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-bold truncate">${p.name}</p>
+                        <p class="text-[11px] text-slate-400">${p.category} &bull; ${getVendor(p.vendorId).name}</p>
+                    </div>
+                    <span class="text-xs font-black text-brand-500">${fmt(p.price)}</span>
+                </button>
+            `).join("");
+            box.classList.remove("hidden");
+        }
+
+        function applySearch() {
+            filterState.search = document.getElementById("searchInput").value.trim().toLowerCase();
+            document.getElementById("autocompleteDropdown").classList.add("hidden");
+            renderCatalog();
+        }
+
+        // Filters & Sorting
+        function filterCategory(cat, scrollToCatalog = true, subCat = "All") {
+            switchRoleView("customer");
+            filterState.category = cat;
+            filterState.subCategory = subCat;
+            filterState.flashOnly = false;
+            document.getElementById("filterCategorySelect").value = cat;
+            renderCategoryGridStrip();
+            renderSubCategoryChips();
+            renderCatalog();
+            if (scrollToCatalog) {
+                const sec = document.getElementById("catalogSection");
+                if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+        }
+        function filterVendor(vid) { filterState.vendor = vid; document.getElementById("filterVendorSelect").value = vid; renderCatalog(); document.getElementById("catalogSection").scrollIntoView({ behavior: "smooth" }); }
+        function filterMaxPrice(val) { filterState.maxPrice = Number(val); document.getElementById("maxPriceLabel").textContent = "$" + val; renderCatalog(); }
+        function filterMinRating(val) { filterState.minRating = Number(val); renderCatalog(); }
+        function filterInStock(checked) { filterState.inStockOnly = checked; renderCatalog(); }
+        function filterFlashDealsOnly() { filterState.flashOnly = true; renderCatalog(); document.getElementById("catalogSection").scrollIntoView({ behavior: "smooth" }); }
+        function setSort(val) { filterState.sort = val; renderCatalog(); }
+
+        function resetFilters() {
+            filterState = { category: "All", subCategory: "All", vendor: "All", maxPrice: 2500, minRating: 0, inStockOnly: false, flashOnly: false, search: "", sort: "featured" };
+            document.getElementById("searchInput").value = "";
+            const mobSearch = document.getElementById("mobileSearchInput");
+            if (mobSearch) mobSearch.value = "";
+            document.getElementById("filterCategorySelect").value = "All";
+            document.getElementById("filterVendorSelect").value = "All";
+            document.getElementById("priceRangeSlider").value = 2500;
+            document.getElementById("maxPriceLabel").textContent = "$2,500";
+            document.getElementById("inStockOnlyCheckbox").checked = false;
+            renderCategoryGridStrip();
+            renderSubCategoryChips();
+            renderCatalog();
+        }
+
+        // Render Flash Deals & Catalog Cards
+        function renderFlashDeals() {
+            const flash = products.filter(p => p.isFlash).slice(0, 4);
+            document.getElementById("flashDealsGrid").innerHTML = flash.map(p => productCardHTML(p)).join("");
+        }
+
+        function renderCatalog() {
+            const approvedVendorIds = new Set(vendors.filter(v => v.status === "approved").map(v => v.id));
+            let list = products.filter(p => {
+                if (!approvedVendorIds.has(p.vendorId)) return false;
+                if (filterState.category !== "All" && p.category !== filterState.category) return false;
+                if (filterState.subCategory !== "All") {
+                    if (p.subCategory) {
+                        if (p.subCategory !== filterState.subCategory) return false;
+                    } else {
+                        const kw = filterState.subCategory.toLowerCase().split(" ")[0].replace(/s$/, "");
+                        const hay = `${p.name} ${p.desc} ${p.category}`.toLowerCase();
+                        if (!hay.includes(kw)) return false;
+                    }
+                }
+                if (filterState.vendor !== "All" && p.vendorId !== filterState.vendor) return false;
+                if (p.price > filterState.maxPrice) return false;
+                if (p.rating < filterState.minRating) return false;
+                if (filterState.inStockOnly && p.stock <= 0) return false;
+                if (filterState.flashOnly && !p.isFlash) return false;
+                if (filterState.search && !p.name.toLowerCase().includes(filterState.search) && !p.brand.toLowerCase().includes(filterState.search) && !p.category.toLowerCase().includes(filterState.search)) return false;
+                return true;
+            });
+
+            if (filterState.sort === "price-asc") list.sort((a, b) => a.price - b.price);
+            if (filterState.sort === "price-desc") list.sort((a, b) => b.price - a.price);
+            if (filterState.sort === "rating") list.sort((a, b) => b.rating - a.rating);
+            if (filterState.sort === "bestselling") list.sort((a, b) => b.sold - a.sold);
+
+            const subLabel = filterState.subCategory !== "All" ? ` › ${filterState.subCategory}` : "";
+            document.getElementById("catalogHeading").textContent = (filterState.category === "All" ? "All Marketplace Products" : filterState.category) + subLabel;
+            document.getElementById("catalogSubheading").textContent = `Showing ${list.length} product${list.length === 1 ? "" : "s"} from verified vendors`;
+
+            const grid = document.getElementById("productsGrid");
+            const emptyState = document.getElementById("emptyCatalogState");
+            if (list.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+            } else {
+                emptyState.classList.add("hidden");
+                grid.innerHTML = list.map(p => productCardHTML(p)).join("");
+            }
+        }
+
+        function productCardHTML(p) {
+            const v = getVendor(p.vendorId);
+            const disc = p.comparePrice > p.price ? Math.round(((p.comparePrice - p.price) / p.comparePrice) * 100) : 0;
+            const wished = wishlist.includes(p.id);
+            const compared = compareList.includes(p.id);
+            return `
+                <div class="group bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col justify-between hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                    <div>
+                        <div class="relative aspect-[4/3] bg-slate-100 dark:bg-slate-800 overflow-hidden cursor-pointer" onclick="openProductDetail(${p.id})">
+                            <img src="${p.image}" alt="${p.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            ${disc > 0 ? `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-xl bg-brand-500 text-white text-[10px] font-black">-${disc}%</span>` : ""}
+                            ${p.isFlash ? `<span class="absolute bottom-3 left-3 px-2 py-0.5 rounded-lg bg-slate-900/80 text-amber-400 text-[10px] font-extrabold">⚡ FLASH</span>` : ""}
+                            <div class="absolute top-3 right-3 flex flex-col gap-1.5" onclick="event.stopPropagation()">
+                                <button onclick="toggleWishlist(${p.id})" title="Wishlist" class="w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 flex items-center justify-center text-xs shadow hover:scale-110 transition-transform ${wished ? "text-rose-500" : "text-slate-600"}">♥</button>
+                                <button onclick="toggleCompare(${p.id})" title="Compare" class="w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 flex items-center justify-center text-xs font-bold shadow hover:scale-110 transition-transform ${compared ? "text-indigo-600" : "text-slate-600"}">⇄</button>
+                            </div>
+                        </div>
+                        <div class="p-4 pb-0">
+                            <div class="flex items-center justify-between text-[11px] text-slate-400">
+                                <span class="font-bold text-brand-500 truncate">${v.name}</span>
+                                <span>${p.brand}</span>
+                            </div>
+                            <h3 onclick="openProductDetail(${p.id})" class="text-sm font-extrabold mt-1 line-clamp-2 cursor-pointer hover:text-brand-500">${p.name}</h3>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span class="text-lg font-black">${fmt(p.price)}</span>
+                                ${disc > 0 ? `<span class="text-xs text-slate-400 line-through">${fmt(p.comparePrice)}</span>` : ""}
+                            </div>
+                            <div class="flex items-center gap-1.5 text-[11px] text-slate-500 mt-1.5">
+                                <span class="text-amber-400 font-bold">★ ${p.rating}</span>
+                                <span>(${p.reviewsCount})</span>
+                                <span>&bull;</span>
+                                <span>${p.sold} sold</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 pt-3">
+                        <button onclick="addToCart(${p.id})" ${p.stock <= 0 ? "disabled" : ""} class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-brand-500 hover:bg-brand-500 dark:hover:bg-brand-600 disabled:opacity-40 text-white text-xs font-extrabold uppercase tracking-wider transition-colors">
+                            ${p.stock <= 0 ? "Out of Stock" : "+ Add to Cart"}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Product Detail Modal with Variants & Reviews
+        function openProductDetail(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+            const v = getVendor(p.vendorId);
+            document.getElementById("productDetailBody").innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2">
+                    <div class="bg-slate-100 dark:bg-slate-800 overflow-hidden group">
+                        <img src="${p.image}" class="w-full h-full max-h-96 object-cover group-hover:scale-125 transition-transform duration-500 cursor-zoom-in">
+                    </div>
+                    <div class="p-6 sm:p-8 space-y-4">
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="px-2 py-0.5 rounded bg-brand-100 text-brand-600 font-extrabold">${p.category}</span>
+                            <span class="text-slate-400">Sold by <strong>${v.name}</strong></span>
+                        </div>
+                        <h2 class="text-xl font-black">${p.name}</h2>
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-2xl font-black text-brand-500">${fmt(p.price)}</span>
+                            ${p.comparePrice > p.price ? `<span class="text-sm text-slate-400 line-through">${fmt(p.comparePrice)}</span>` : ""}
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${p.desc}</p>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Select Variant</label>
+                            <select id="detailVariantSelect" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                ${(p.variants || ["Standard"]).map(vr => `<option value="${vr}">${vr}</option>`).join("")}
+                            </select>
+                        </div>
+                        <div class="text-xs text-slate-500">Stock: <strong class="text-emerald-600">${p.stock} available</strong> &bull; Rating: <strong>★ ${p.rating} (${p.reviewsCount} reviews)</strong></div>
+                        <button onclick="addToCart(${p.id}, document.getElementById('detailVariantSelect').value); closeModal('productDetailModal')" class="w-full py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-xs uppercase tracking-wider shadow-lg">
+                            Add Selected Variant to Cart
+                        </button>
+                    </div>
+                </div>
+            `;
+            openModal("productDetailModal");
+        }
+
+        // Cart, Wishlist & Compare Operations
+        function addToCart(productId, variant = null) {
+            const p = products.find(x => x.id === productId);
+            if (!p || p.stock <= 0) return;
+            const chosenVariant = variant || (p.variants && p.variants[0]) || "Standard";
+            const existing = cart.find(c => c.productId === productId && c.variant === chosenVariant);
+            if (existing) {
+                if (existing.qty >= p.stock) return showToast("Max stock reached", "warn");
+                existing.qty++;
+            } else {
+                cart.push({ productId, variant: chosenVariant, qty: 1 });
+            }
+            renderCart();
+            updateHeaderBadges();
+            showToast(`Added "${p.name}" to cart`);
+        }
+
+        function updateCartQty(idx, delta) {
+            const item = cart[idx];
+            const p = products.find(x => x.id === item.productId);
+            item.qty += delta;
+            if (item.qty <= 0) cart.splice(idx, 1);
+            else if (p && item.qty > p.stock) item.qty = p.stock;
+            renderCart();
+            updateHeaderBadges();
+        }
+
+        function applyCartCoupon() {
+            const code = document.getElementById("cartCouponInput").value.trim().toUpperCase();
+            const found = coupons.find(c => c.code === code);
+            if (!found) return showToast("Invalid coupon code", "warn");
+            activeCoupon = found;
+            renderCart();
+            showToast(`Coupon ${found.code} applied!`);
+        }
+
+        function copyCoupon(code) {
+            const el = document.createElement("input");
+            el.value = code;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand("copy");
+            document.body.removeChild(el);
+            showToast(`Copied coupon "${code}"!`);
+        }
+
+        function getCartTotals() {
+            let subtotal = 0;
+            cart.forEach(c => {
+                const p = products.find(x => x.id === c.productId);
+                if (p) subtotal += p.price * c.qty;
+            });
+            let discount = 0;
+            if (activeCoupon && subtotal > 0) {
+                discount = activeCoupon.type === "percentage" ? subtotal * (activeCoupon.value / 100) : Math.min(subtotal, activeCoupon.value);
+            }
+            const shipping = subtotal === 0 ? 0 : (subtotal >= 50 ? 0 : 7.99);
+            const grandTotal = Math.max(0, subtotal - discount + shipping);
+            return { subtotal, discount, shipping, grandTotal };
+        }
+
+        function renderCart() {
+            const container = document.getElementById("cartItemsContainer");
+            const count = cart.reduce((s, i) => s + i.qty, 0);
+            document.getElementById("cartDrawerCount").textContent = count;
+            document.getElementById("proceedCheckoutBtn").disabled = cart.length === 0;
+
+            if (cart.length === 0) {
+                activeCoupon = null;
+                container.innerHTML = `<div class="text-center py-16 text-xs text-slate-400">Your multi-vendor cart is empty.</div>`;
+            } else {
+                container.innerHTML = cart.map((item, idx) => {
+                    const p = products.find(x => x.id === item.productId);
+                    const v = getVendor(p.vendorId);
+                    return `
+                        <div class="flex gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                            <img src="${p.image}" class="w-16 h-16 rounded-xl object-cover">
+                            <div class="flex-1 min-w-0">
+                                <span class="text-[10px] font-bold text-brand-500">Vendor: ${v.name}</span>
+                                <h4 class="text-xs font-extrabold truncate">${p.name}</h4>
+                                <p class="text-[11px] text-slate-400">Variant: ${item.variant}</p>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-xs font-black">${fmt(p.price * item.qty)}</span>
+                                    <div class="flex items-center gap-1.5 bg-white dark:bg-slate-900 rounded-lg px-2 py-0.5 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                        <button onclick="updateCartQty(${idx}, -1)">-</button>
+                                        <span>${item.qty}</span>
+                                        <button onclick="updateCartQty(${idx}, 1)">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            const { subtotal, discount, shipping, grandTotal } = getCartTotals();
+            document.getElementById("cartSubtotal").textContent = fmt(subtotal);
+            document.getElementById("cartDiscountRow").classList.toggle("hidden", discount <= 0);
+            document.getElementById("cartDiscount").textContent = "-" + fmt(discount);
+            document.getElementById("cartShipping").textContent = shipping === 0 ? "FREE" : fmt(shipping);
+            document.getElementById("cartGrandTotal").textContent = fmt(grandTotal);
+        }
+
+        function toggleCart(open) {
+            document.getElementById("cartOverlay").classList.toggle("hidden", !open);
+            document.getElementById("cartDrawer").classList.toggle("translate-x-full", !open);
+        }
+
+        // Multi-Vendor Split Checkout
+        function openCheckoutModal() {
+            if (cart.length === 0) return;
+            toggleCart(false);
+            const { grandTotal } = getCartTotals();
+            document.getElementById("chkFinalTotal").textContent = fmt(grandTotal);
+
+            // Group cart items by vendor to show sub-order split preview
+            const groups = {};
+            cart.forEach(c => {
+                const p = products.find(x => x.id === c.productId);
+                if (!groups[p.vendorId]) groups[p.vendorId] = [];
+                groups[p.vendorId].push(`${c.qty}x ${p.name}`);
+            });
+
+            document.getElementById("checkoutVendorSplitPreview").innerHTML = `
+                <p class="font-extrabold text-slate-700 dark:text-slate-200 mb-1">Order Split Preview (${Object.keys(groups).length} Vendor Shipment${Object.keys(groups).length > 1 ? "s" : ""}):</p>
+                ${Object.entries(groups).map(([vid, items]) => `<div>&bull; <strong>${getVendor(vid).name}:</strong> ${items.join(", ")}</div>`).join("")}
+            `;
+
+            document.getElementById("checkoutFormWrapper").classList.remove("hidden");
+            document.getElementById("checkoutSuccessWrapper").classList.add("hidden");
+            openModal("checkoutModal");
+        }
+
+        function submitMultiVendorOrder(e) {
+            e.preventDefault();
+            const { grandTotal } = getCartTotals();
+            const masterId = "ORD-" + Math.floor(10000 + Math.random() * 90000);
+            const payment = document.querySelector('input[name="chkPayment"]:checked').value;
+            const customer = document.getElementById("chkName").value;
+            const address = document.getElementById("chkAddress").value;
+
+            // Split into Vendor SubOrders & credit vendor wallets minus commission
+            const vendorGroups = {};
+            cart.forEach(item => {
+                const p = products.find(x => x.id === item.productId);
+                p.stock = Math.max(0, p.stock - item.qty);
+                p.sold += item.qty;
+                if (!vendorGroups[p.vendorId]) vendorGroups[p.vendorId] = { subtotal: 0, items: [] };
+                vendorGroups[p.vendorId].subtotal += p.price * item.qty;
+                vendorGroups[p.vendorId].items.push(`${item.qty}x ${p.name} (${item.variant})`);
+            });
+
+            Object.entries(vendorGroups).forEach(([vid, data], idx) => {
+                const comm = data.subtotal * (commissionRate / 100);
+                const net = data.subtotal - comm;
+                const vendorObj = vendors.find(v => v.id === vid);
+                if (vendorObj) vendorObj.wallet += net;
+
+                subOrders.unshift({
+                    subId: `${masterId}-S${idx + 1}`,
+                    masterId,
+                    vendorId: vid,
+                    customer,
+                    address,
+                    items: data.items,
+                    subtotal: data.subtotal,
+                    commission: comm,
+                    netEarning: net,
+                    status: "Confirmed"
+                });
+            });
+
+            masterOrders.unshift({
+                masterId,
+                customer,
+                payment,
+                grandTotal,
+                date: new Date().toLocaleDateString()
+            });
+
+            cart = [];
+            activeCoupon = null;
+            renderCart();
+            renderCatalog();
+            renderFlashDeals();
+            updateHeaderBadges();
+
+            document.getElementById("confirmedMasterId").textContent = masterId;
+            document.getElementById("checkoutFormWrapper").classList.add("hidden");
+            document.getElementById("checkoutSuccessWrapper").classList.remove("hidden");
+        }
+
+        // Customer Orders Tracking
+        function openCustomerOrdersModal() {
+            const container = document.getElementById("customerOrdersContainer");
+            if (masterOrders.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 py-8 text-center">No orders placed yet. Try adding items from multiple vendors and checking out!</p>`;
+            } else {
+                container.innerHTML = masterOrders.map(mo => {
+                    const subs = subOrders.filter(s => s.masterId === mo.masterId);
+                    return `
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+                                <div><span class="font-black text-brand-500">${mo.masterId}</span> &bull; <span>${mo.date}</span></div>
+                                <span class="font-black">${fmt(mo.grandTotal)} (${mo.payment})</span>
+                            </div>
+                            ${subs.map(s => `
+                                <div class="flex items-center justify-between bg-white dark:bg-slate-900 p-2.5 rounded-xl">
+                                    <div>
+                                        <p class="font-extrabold">${getVendor(s.vendorId).name} <span class="text-slate-400 font-normal">(${s.subId})</span></p>
+                                        <p class="text-[11px] text-slate-500">${s.items.join(", ")}</p>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-[10px]">${s.status}</span>
+                                </div>
+                            `).join("")}
+                        </div>
+                    `;
+                }).join("");
+            }
+            openModal("customerOrdersModal");
+        }
+
+        // Wishlist & Compare
+        function toggleWishlist(id) {
+            wishlist = wishlist.includes(id) ? wishlist.filter(x => x !== id) : [...wishlist, id];
+            renderCatalog();
+            renderFlashDeals();
+            updateHeaderBadges();
+            showToast("Wishlist updated");
+        }
+
+        function openWishlistModal() {
+            const items = products.filter(p => wishlist.includes(p.id));
+            document.getElementById("wishlistContainer").innerHTML = items.length === 0
+                ? `<p class="text-xs text-slate-500 py-6 text-center">Your wishlist is empty.</p>`
+                : items.map(p => `
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 text-xs">
+                        <div class="flex items-center gap-3">
+                            <img src="${p.image}" class="w-12 h-12 rounded-xl object-cover">
+                            <div><p class="font-extrabold">${p.name}</p><p class="text-brand-500 font-black">${fmt(p.price)}</p></div>
+                        </div>
+                        <button onclick="addToCart(${p.id}); closeModal('wishlistModal')" class="px-3 py-2 rounded-xl bg-brand-500 text-white font-bold">Add to Cart</button>
+                    </div>
+                `).join("");
+            openModal("wishlistModal");
+        }
+
+        function toggleCompare(id) {
+            if (compareList.includes(id)) compareList = compareList.filter(x => x !== id);
+            else {
+                if (compareList.length >= 3) compareList.shift();
+                compareList.push(id);
+            }
+            updateHeaderBadges();
+            showToast(`Compare list (${compareList.length}/3)`);
+        }
+
+        function openCompareModal() {
+            const items = products.filter(p => compareList.includes(p.id));
+            document.getElementById("compareContainer").innerHTML = items.length === 0
+                ? `<p class="text-xs text-slate-500 py-6 text-center">Select up to 3 products using the ⇄ button to compare.</p>`
+                : `<table class="w-full text-left text-xs border-collapse">
+                    <tr><th class="p-2 border-b">Product</th>${items.map(p => `<td class="p-2 border-b font-extrabold">${p.name}</td>`).join("")}</tr>
+                    <tr><th class="p-2 border-b">Price</th>${items.map(p => `<td class="p-2 border-b font-black text-brand-500">${fmt(p.price)}</td>`).join("")}</tr>
+                    <tr><th class="p-2 border-b">Brand</th>${items.map(p => `<td class="p-2 border-b">${p.brand}</td>`).join("")}</tr>
+                    <tr><th class="p-2 border-b">Vendor</th>${items.map(p => `<td class="p-2 border-b">${getVendor(p.vendorId).name}</td>`).join("")}</tr>
+                    <tr><th class="p-2">Rating</th>${items.map(p => `<td class="p-2 text-amber-500 font-bold">★ ${p.rating} (${p.reviewsCount})</td>`).join("")}</tr>
+                </table>`;
+            openModal("compareModal");
+        }
+
+        // Vendor Dashboard Logic
+        function switchActiveVendor(vid) { activeVendorId = vid; renderVendorDashboard(); }
+
+        function renderVendorDashboard() {
+            const sel = document.getElementById("activeVendorSelector");
+            sel.innerHTML = vendors.map(v => `<option value="${v.id}" ${v.id === activeVendorId ? "selected" : ""}>${v.name}</option>`).join("");
+
+            const v = vendors.find(x => x.id === activeVendorId);
+            const vProducts = products.filter(p => p.vendorId === activeVendorId);
+            const vOrders = subOrders.filter(s => s.vendorId === activeVendorId);
+            const lowStock = vProducts.filter(p => p.stock <= 5).length;
+
+            document.getElementById("vendorWalletKpi").textContent = fmt(v.wallet);
+            document.getElementById("vendorOrdersKpi").textContent = vOrders.length;
+            document.getElementById("vendorSkusKpi").textContent = vProducts.length;
+            document.getElementById("vendorLowStockKpi").textContent = lowStock;
+
+            document.getElementById("vendorSubOrdersList").innerHTML = vOrders.length === 0
+                ? `<p class="text-xs text-slate-500">No incoming sub-orders for ${v.name} yet. Place a customer order to see live order splitting!</p>`
+                : vOrders.map(s => `
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+                        <div>
+                            <span class="font-black text-brand-500">${s.subId}</span> &bull; <strong>${s.customer}</strong>
+                            <p class="text-slate-500 mt-0.5">${s.items.join(", ")}</p>
+                            <p class="text-[11px] text-emerald-600 font-bold mt-0.5">Net Earning: ${fmt(s.netEarning)} (Commission: ${fmt(s.commission)})</p>
+                        </div>
+                        <select onchange="updateSubOrderStatus('${s.subId}', this.value)" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold">
+                            ${["Confirmed", "Processing", "Shipped", "Delivered"].map(st => `<option value="${st}" ${s.status === st ? "selected" : ""}>${st}</option>`).join("")}
+                        </select>
+                    </div>
+                `).join("");
+
+            document.getElementById("vendorProductsTable").innerHTML = vProducts.map(p => `
+                <tr>
+                    <td class="py-3 px-4 font-bold">${p.name}</td>
+                    <td class="py-3 px-4 font-black text-brand-500">${fmt(p.price)}</td>
+                    <td class="py-3 px-4 font-mono">${p.stock}</td>
+                    <td class="py-3 px-4 text-right">
+                        <button onclick="deleteVendorProduct(${p.id})" class="text-rose-500 font-bold hover:underline">Delete</button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function updateSubOrderStatus(subId, status) {
+            const s = subOrders.find(x => x.subId === subId);
+            if (s) { s.status = status; showToast(`Order ${subId} marked as ${status}`); }
+        }
+
+        function handleVendorAddProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById("vpName").value;
+            const category = document.getElementById("vpCategory").value;
+            const brand = document.getElementById("vpBrand").value;
+            const price = parseFloat(document.getElementById("vpPrice").value);
+            const comparePrice = parseFloat(document.getElementById("vpComparePrice").value) || 0;
+            const stock = parseInt(document.getElementById("vpStock").value, 10);
+            const variantsRaw = document.getElementById("vpVariants").value.trim();
+            const variants = variantsRaw ? variantsRaw.split(",").map(s => s.trim()) : ["Standard"];
+
+            products.unshift({
+                id: Date.now(),
+                name, category, brand, vendorId: activeVendorId, price, comparePrice, stock,
+                rating: 5.0, reviewsCount: 1, sold: 0, isFlash: false, variants,
+                image: `https://placehold.co/600x450/f85606/ffffff?text=${encodeURIComponent(name)}`,
+                desc: `Brand new ${name} by ${brand}, fulfilled directly by ${getVendor(activeVendorId).name}.`
+            });
+            e.target.reset();
+            renderVendorDashboard();
+            renderCatalog();
+            showToast(`Published "${name}" to marketplace!`);
+        }
+
+        function deleteVendorProduct(id) {
+            products = products.filter(p => p.id !== id);
+            renderVendorDashboard();
+            renderCatalog();
+            showToast("Product removed");
+        }
+
+        function requestVendorPayout() {
+            const v = vendors.find(x => x.id === activeVendorId);
+            if (v.wallet <= 0) return showToast("No available wallet balance", "warn");
+            const amt = v.wallet;
+            v.wallet = 0;
+            renderVendorDashboard();
+            showToast(`Payout of ${fmt(amt)} initiated to ${v.name} bank account!`);
+        }
+
+        // Admin Dashboard Logic
+        function renderAdminDashboard() {
+            const totalGmv = masterOrders.reduce((s, o) => s + o.grandTotal, 0);
+            const totalComm = subOrders.reduce((s, o) => s + o.commission, 0);
+
+            document.getElementById("adminGmvKpi").textContent = fmt(totalGmv);
+            document.getElementById("adminCommKpi").textContent = fmt(totalComm);
+            document.getElementById("adminVendorsKpi").textContent = vendors.length;
+            document.getElementById("adminOrdersKpi").textContent = masterOrders.length;
+
+            document.getElementById("adminVendorsTable").innerHTML = vendors.map(v => `
+                <tr>
+                    <td class="py-3 px-4 font-extrabold">${v.name}</td>
+                    <td class="py-3 px-4 text-amber-500 font-bold">★ ${v.rating}</td>
+                    <td class="py-3 px-4 font-mono">${fmt(v.wallet)}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${v.status === "approved" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${v.status}</span>
+                    </td>
+                    <td class="py-3 px-4 text-right">
+                        <button onclick="toggleVendorStatus('${v.id}')" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold hover:bg-brand-500 hover:text-white transition-colors">
+                            ${v.status === "approved" ? "Suspend" : "Approve"}
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+
+            document.getElementById("adminCouponsList").innerHTML = coupons.map(c => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 font-bold">
+                    <span class="text-brand-500">${c.code}</span>
+                    <span>${c.type === "percentage" ? c.value + "% OFF" : "$" + c.value + " OFF"}</span>
+                </div>
+            `).join("");
+        }
+
+        function toggleVendorStatus(vid) {
+            const v = vendors.find(x => x.id === vid);
+            v.status = v.status === "approved" ? "suspended" : "approved";
+            renderAdminDashboard();
+            renderTopVendors();
+            renderCatalog();
+            showToast(`${v.name} is now ${v.status}`);
+        }
+
+        function updateCommissionRate() {
+            commissionRate = Number(document.getElementById("commissionRateInput").value) || 10;
+            showToast(`Platform commission updated to ${commissionRate}%`);
+        }
+
+        function exportOrdersCSV() {
+            const rows = [["MasterOrderID", "Customer", "Payment", "GrandTotal", "Date"], ...masterOrders.map(o => [o.masterId, o.customer, o.payment, o.grandTotal, o.date])];
+            const csv = rows.map(r => r.join(",")).join("\n");
+            const blob = new Blob([csv], { type: "text/csv" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "marketpro-orders-report.csv";
+            a.click();
+            showToast("CSV Report Downloaded!");
+        }
+
+        // Helpers
+        function handleNewsletter(e) { e.preventDefault(); e.target.reset(); showToast("Subscribed! Use code WELCOME15 for 15% OFF"); }
+        function openModal(id) { const m = document.getElementById(id); m.classList.remove("hidden"); m.classList.add("flex"); }
+        function closeModal(id) { const m = document.getElementById(id); m.classList.add("hidden"); m.classList.remove("flex"); }
+
+        function updateHeaderBadges() {
+            const cCount = cart.reduce((s, i) => s + i.qty, 0);
+            document.getElementById("cartBadge").textContent = cCount;
+
+            const wBadge = document.getElementById("wishlistBadge");
+            wBadge.textContent = wishlist.length;
+            wBadge.classList.toggle("hidden", wishlist.length === 0);
+
+            const cmpBadge = document.getElementById("compareBadge");
+            cmpBadge.textContent = compareList.length;
+            cmpBadge.classList.toggle("hidden", compareList.length === 0);
+
+            const ordBadge = document.getElementById("ordersCountBadge");
+            ordBadge.textContent = masterOrders.length;
+            ordBadge.classList.toggle("hidden", masterOrders.length === 0);
+        }
+
+        function showToast(msg, type = "ok") {
+            const t = document.createElement("div");
+            t.className = `${type === "warn" ? "bg-amber-600" : "bg-slate-900 dark:bg-brand-500"} text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-extrabold transition-all`;
+            t.textContent = msg;
+            document.getElementById("toastContainer").appendChild(t);
+            setTimeout(() => t.remove(), 2600);
+        }
+
+        window.addEventListener("DOMContentLoaded", init);
+    </script>
+</body>
+</html>

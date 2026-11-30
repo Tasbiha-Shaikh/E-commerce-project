@@ -1,56 +1,95 @@
+"use client";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useMarketplace } from "../context/MarketplaceContext";
 
 export default function Footer() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { setOrdersModalOpen, switchRoleView } = useMarketplace();
+
+  const goPortal = (role) => {
+    switchRoleView(role);
+    if (pathname !== "/") router.push("/");
+  };
+
   return (
-    <footer>
-      <div className="footer-inner">
-        {/* Column 1: Brand */}
-        <div className="footer-brand">
-          <h3>✦ Aura</h3>
-          <p>Elevating your everyday with premium, curated products. Experience seamless shopping with our modern platform.</p>
+    <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-12 mt-8">
+      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
+        <div>
+          <span className="text-xl font-black text-slate-900 dark:text-white">
+            Market<span className="text-brand-500">Pro</span>
+          </span>
+          <p className="text-slate-500 mt-2 leading-relaxed">
+            Enterprise Multi-Vendor E-Commerce Marketplace powered by Next.js, Express, MongoDB &amp; Stripe.
+          </p>
         </div>
 
-        {/* Column 2: Shop */}
-        <div className="footer-col">
-          <h4>Shop</h4>
-          <ul>
-            <li><Link href="/products">All Products</Link></li>
-<li><Link href="/about">About Us</Link></li>
-<li><Link href="/contact">Contact Us</Link></li>
-
-
+        <div>
+          <h4 className="font-extrabold uppercase text-slate-900 dark:text-white mb-3">
+            Customer Service
+          </h4>
+          <ul className="space-y-2 text-slate-500">
+            <li>
+              <button
+                type="button"
+                onClick={() => setOrdersModalOpen(true)}
+                className="hover:text-brand-500"
+              >
+                Track My Order
+              </button>
+            </li>
+            <li>
+              <Link href="/about" className="hover:text-brand-500">
+                Buyer Protection Guarantee
+              </Link>
+            </li>
+            <li>
+              <Link href="/contact" className="hover:text-brand-500">
+                Returns &amp; Refunds Policy
+              </Link>
+            </li>
           </ul>
         </div>
 
-        {/* Column 3: Support */}
-        <div className="footer-col">
-          <h4>Support</h4>
-          <ul>
-            <li><a href="#">Contact Us</a></li>
-            <li><a href="#">FAQs</a></li>
-            <li><a href="#">Shipping & Returns</a></li>
-            <li><a href="#">Order Tracking</a></li>
+        <div>
+          <h4 className="font-extrabold uppercase text-slate-900 dark:text-white mb-3">
+            Make Money With Us
+          </h4>
+          <ul className="space-y-2 text-slate-500">
+            <li>
+              <button
+                type="button"
+                onClick={() => goPortal("vendor")}
+                className="hover:text-brand-500 font-bold"
+              >
+                Sell on MarketPro
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => goPortal("admin")}
+                className="hover:text-brand-500"
+              >
+                Admin Governance Portal
+              </button>
+            </li>
           </ul>
         </div>
 
-        {/* Column 4: Company */}
-        <div className="footer-col">
-          <h4>Company</h4>
-          <ul>
-            <li><Link href="/about">Our Story</Link></li>
-<li><Link href="/contact">Contact</Link></li>
-            <li><a href="#">Privacy Policy</a></li>
-            <li><a href="#">Terms of Service</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <div className="footer-bottom">
-        <p>© {new Date().getFullYear()} Aura. All rights reserved.</p>
-        <div className="social-links">
-          <a href="#">Instagram</a>
-          <a href="#">Twitter</a>
-          <a href="#">Facebook</a>
+        <div>
+          <h4 className="font-extrabold uppercase text-slate-900 dark:text-white mb-3">
+            Accepted Payments
+          </h4>
+          <div className="flex flex-wrap gap-2 font-bold">
+            <span className="px-2.5 py-1 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600">
+              Stripe Cards
+            </span>
+            <span className="px-2.5 py-1 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600">
+              Cash on Delivery
+            </span>
+          </div>
         </div>
       </div>
     </footer>

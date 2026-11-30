@@ -1,38 +1,49 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "About Us — Aura",
+  title: "Buyer Protection & About — MarketPro",
 };
 
 export default function AboutPage() {
   return (
-    <div style={{ background: "#fff", padding: "4rem 2rem", borderRadius: "16px", border: "1px solid var(--border-color)", maxWidth: "800px", margin: "2rem auto" }}>
-      <h1 style={{ fontSize: "2.5rem", fontWeight: "700", marginBottom: "1.5rem", textAlign: "center", letterSpacing: "-0.5px" }}>
-        Our Story
-      </h1>
-      <p style={{ fontSize: "1.1rem", lineHeight: "1.8", color: "var(--text-muted)", marginBottom: "1.5rem", textAlign: "center" }}>
-        Founded in 2024, Aura was born from a simple idea: shopping for premium products should be effortless, beautiful, and transparent.
-      </p>
-      
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2rem", marginTop: "3rem" }}>
-        <div>
-          <h2 style={{ fontSize: "1.5rem", marginBottom: "1rem" }}>Curated Quality</h2>
-          <p style={{ color: "var(--text-muted)", lineHeight: "1.6" }}>
-            We don't just sell products; we curate experiences. Every item in our catalog is hand-picked by our team to ensure it meets our strict standards of quality and design.
+    <div className="max-w-4xl mx-auto px-4 sm:px-8 py-12">
+      <div className="bg-white dark:bg-slate-900 p-8 sm:p-12 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-8">
+        <div className="text-center space-y-3">
+          <span className="px-3 py-1 rounded-full bg-brand-100 text-brand-600 text-xs font-black uppercase">
+            MarketPro Guarantee
+          </span>
+          <h1 className="text-3xl font-black">Multi-Vendor Buyer Protection</h1>
+          <p className="text-sm text-slate-500 max-w-2xl mx-auto leading-relaxed">
+            MarketPro connects verified flagship vendors across 18 departments with enterprise-grade
+            escrow protection, automated sub-order tracking, and transparent 30-day returns.
           </p>
         </div>
-        <div>
-          <h2 style={{ fontSize: "1.5rem", marginBottom: "1rem" }}>Customer First</h2>
-          <p style={{ color: "var(--text-muted)", lineHeight: "1.6" }}>
-            Your satisfaction is our top priority. From seamless checkout to lightning-fast shipping and hassle-free returns, we are here for you every step of the way.
-          </p>
-        </div>
-      </div>
 
-      <div style={{ textAlign: "center", marginTop: "3rem" }}>
-        <Link href="/products" className="btn primary" style={{ padding: "1rem 2.5rem", fontSize: "1.05rem" }}>
-          Explore Our Collection
-        </Link>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+          <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 space-y-2">
+            <h2 className="text-base font-black">Verified Flagship Vendors</h2>
+            <p className="text-slate-500 leading-relaxed">
+              Every seller in our Mall &amp; Verified tiers undergoes strict identity, authenticity,
+              and fulfillment SLA verification before listing products.
+            </p>
+          </div>
+          <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 space-y-2">
+            <h2 className="text-base font-black">Split-Cart Order Protection</h2>
+            <p className="text-slate-500 leading-relaxed">
+              Checkout across multiple stores in one single transaction while tracking each
+              vendor&apos;s shipment status independently in real time.
+            </p>
+          </div>
+        </div>
+
+        <div className="text-center">
+          <Link
+            href="/"
+            className="inline-block px-7 py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-extrabold uppercase tracking-wider shadow-lg"
+          >
+            Explore 18 Departments
+          </Link>
+        </div>
       </div>
     </div>
   );
