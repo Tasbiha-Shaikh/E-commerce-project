@@ -15,7 +15,7 @@ export default function CustomerStorefront() {
     filterCategory,
     filterVendor,
     resetFilters,
-    switchRoleView,
+    setOrdersModalOpen,
     showToast,
   } = useMarketplace();
 
@@ -124,19 +124,18 @@ export default function CustomerStorefront() {
                   type="button"
                   onClick={() => {
                     if (currentSlide === 1) filterCategory("Electronics", true);
-                    else if (currentSlide === 2) switchRoleView("vendor");
                     else scrollToCatalog();
                   }}
                   className="px-6 py-3 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-extrabold uppercase tracking-wider shadow-lg transition-all"
                 >
-                  {activeSlide.cta}
+                  {currentSlide === 2 ? "Explore Catalog" : activeSlide.cta}
                 </button>
                 <button
                   type="button"
-                  onClick={() => switchRoleView("vendor")}
+                  onClick={() => setOrdersModalOpen(true)}
                   className="px-6 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-xs font-extrabold uppercase tracking-wider transition-all"
                 >
-                  Seller Center
+                  Track Orders
                 </button>
               </div>
             </div>

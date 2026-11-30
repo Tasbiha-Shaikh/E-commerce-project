@@ -1,7 +1,8 @@
 import express from "express";
 import Product from "../models/Product.js";
 import Vendor from "../models/Vendor.js";
-import { optionalAuth } from "../middleware/auth.js";
+import { adminOnly, optionalAuth, protect, vendorOrAdmin } from "../middleware/auth.js";
+import { isSafeUrl } from "../middleware/security.js";
 import { isDbConnected } from "../config/db.js";
 import { memoryStore } from "../config/memoryStore.js";
 
@@ -83,44 +84,64 @@ router.get("/:slug", async (req, res) => {
   }
 });
 
-router.post("/", optionalAuth, async (req, res) => {
+router.post("/", protect, vendorOrAdmin, async (req, res) => {
   try {
-    const { name, category, subCategory, brand, vendorId, price, comparePrice, stock, variants, image, desc } = req.body;
-    if (!name || price == null) {
-      return res.status(400).json({ message: "Product name and price are required" });
+    const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+    const price = Number(req.body.price);
+    if (!name || Number.isNaN(price) || price < 0) {
+      return res.status(400).json({ message: "Valid product name and non-negative price are required" });
     }
 
-    const legacyId = Date.now();
-    const slug = req.body.slug || `${slugify(name)}-${legacyId}`;
-    const parsedVariants = Array.isArray(variants)
-      ? variants
-      : String(variants || "Standard")
+    const comparePrice = Math.max(0, Number(req.body.comparePrice) || 0);
+    const stock = Math.max(0, parseInt(req.body.stock ?? 10, 10) || 0);
+    const category = typeof req.body.category === "string" ? req.body.category.trim() : "Electronics";
+    const subCategory = typeof req.body.subCategory === "string" ? req.body.subCategory.trim() : "General";
+    const brand = typeof req.body.brand === "string" ? req.body.brand.trim() : "MarketPro";
+    const isFlash = Boolean(req.body.isFlash);
+    const desc = typeof req.body.desc === "string" ? req.body.desc.trim() : "";
+
+    let vendorId = typeof req.body.vendorId === "string" ? req.body.vendorId : "v1";
+    if (req.user.role === "vendor" && req.user.vendorId) {
+      vendorId = req.user.vendorId;
+    }
+
+    let image = typeof req.body.image === "string" ? req.body.image.trim() : "";
+    if (image && !isSafeUrl(image)) {
+      return res.status(400).json({ message: "Invalid image URL protocol" });
+    }
+
+    const parsedVariants = Array.isArray(req.body.variants)
+      ? req.body.variants.map((v) => String(v).trim()).filter(Boolean)
+      : String(req.body.variants || "Standard")
           .split(",")
           .map((s) => s.trim())
           .filter(Boolean);
 
+    const legacyId = Date.now();
+    const slug = `${slugify(name)}-${legacyId}`;
+
     if (isDbConnected()) {
-      const vendor = await Vendor.findOne({ vendorId: vendorId || "v1" });
+      const vendor = await Vendor.findOne({ vendorId });
       const descriptionText =
         desc ||
-        `Brand new ${name} by ${brand || "MarketPro"}, fulfilled directly by ${vendor?.name || "Verified Vendor"}.`;
+        `Brand new ${name} by ${brand}, fulfilled directly by ${vendor?.name || "Verified Vendor"}.`;
       const product = await Product.create({
         legacyId,
         name,
         slug,
-        category: category || "Electronics",
-        subCategory: subCategory || "General",
-        brand: brand || "MarketPro",
-        vendorId: vendorId || "v1",
-        price: Number(price),
-        comparePrice: Number(comparePrice || 0),
-        compareAtPrice: comparePrice ? Number(comparePrice) : null,
-        stock: Number(stock ?? 10),
+        category,
+        subCategory,
+        brand,
+        vendorId,
+        price,
+        comparePrice,
+        compareAtPrice: comparePrice || null,
+        stock,
         rating: 5.0,
-        reviewsCount: 1,
-        numReviews: 1,
+        reviewsCount: 0,
+        numReviews: 0,
         sold: 0,
-        isFlash: false,
+        isFlash,
         variants: parsedVariants.length ? parsedVariants : ["Standard"],
         image:
           image ||
@@ -132,7 +153,17 @@ router.post("/", optionalAuth, async (req, res) => {
     }
 
     const product = memoryStore.products.create({
-      ...req.body,
+      name,
+      category,
+      subCategory,
+      brand,
+      vendorId,
+      price,
+      comparePrice,
+      stock,
+      isFlash,
+      image,
+      desc,
       variants: parsedVariants.length ? parsedVariants : ["Standard"],
     });
     res.status(201).json(product);
@@ -141,20 +172,109 @@ router.post("/", optionalAuth, async (req, res) => {
   }
 });
 
-router.delete("/:id", optionalAuth, async (req, res) => {
+router.put("/:id", protect, vendorOrAdmin, async (req, res) => {
+  try {
+    const id = req.params.id;
+    const patch = {};
+
+    if (typeof req.body.name === "string" && req.body.name.trim()) patch.name = req.body.name.trim();
+    if (typeof req.body.category === "string") patch.category = req.body.category.trim();
+    if (typeof req.body.subCategory === "string") patch.subCategory = req.body.subCategory.trim();
+    if (typeof req.body.brand === "string") patch.brand = req.body.brand.trim();
+    if (req.body.price != null && !Number.isNaN(Number(req.body.price))) {
+      patch.price = Math.max(0, Number(req.body.price));
+    }
+    if (req.body.comparePrice != null && !Number.isNaN(Number(req.body.comparePrice))) {
+      patch.comparePrice = Math.max(0, Number(req.body.comparePrice));
+      patch.compareAtPrice = patch.comparePrice || null;
+    }
+    if (req.body.stock != null && !Number.isNaN(Number(req.body.stock))) {
+      patch.stock = Math.max(0, parseInt(req.body.stock, 10) || 0);
+    }
+    if (req.body.isFlash !== undefined) patch.isFlash = Boolean(req.body.isFlash);
+    if (typeof req.body.desc === "string") {
+      patch.desc = req.body.desc.trim();
+      patch.description = patch.desc;
+    }
+    if (typeof req.body.image === "string" && req.body.image.trim()) {
+      if (!isSafeUrl(req.body.image)) {
+        return res.status(400).json({ message: "Invalid image URL protocol" });
+      }
+      patch.image = req.body.image.trim();
+    }
+    if (req.body.variants !== undefined) {
+      patch.variants = Array.isArray(req.body.variants)
+        ? req.body.variants.map((v) => String(v).trim()).filter(Boolean)
+        : String(req.body.variants)
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+    }
+
+    if (isDbConnected()) {
+      const orQuery = [{ slug: id }];
+      if (/^[0-9a-fA-F]{24}$/.test(id)) orQuery.push({ _id: id });
+      if (!Number.isNaN(Number(id))) orQuery.push({ legacyId: Number(id) });
+      const existing = await Product.findOne({ $or: orQuery });
+      if (!existing) return res.status(404).json({ message: "Product not found" });
+      if (
+        req.user.role === "vendor" &&
+        req.user.vendorId &&
+        existing.vendorId !== req.user.vendorId
+      ) {
+        return res.status(403).json({ message: "Cannot edit another vendor's product" });
+      }
+      Object.assign(existing, patch);
+      await existing.save();
+      return res.json(existing);
+    }
+
+    const existingMem = memoryStore.products.findByIdentifier(id);
+    if (!existingMem) return res.status(404).json({ message: "Product not found" });
+    if (
+      req.user.role === "vendor" &&
+      req.user.vendorId &&
+      existingMem.vendorId !== req.user.vendorId
+    ) {
+      return res.status(403).json({ message: "Cannot edit another vendor's product" });
+    }
+    const updated = memoryStore.products.updateById(id, patch);
+    res.json(updated);
+  } catch (e) {
+    res.status(400).json({ message: e.message });
+  }
+});
+
+router.delete("/:id", protect, vendorOrAdmin, async (req, res) => {
   try {
     const id = req.params.id;
     if (isDbConnected()) {
       const orQuery = [{ slug: id }];
       if (/^[0-9a-fA-F]{24}$/.test(id)) orQuery.push({ _id: id });
       if (!Number.isNaN(Number(id))) orQuery.push({ legacyId: Number(id) });
-      const removed = await Product.findOneAndDelete({ $or: orQuery });
-      if (!removed) return res.status(404).json({ message: "Product not found" });
-      return res.json({ deleted: true, product: removed });
+      const existing = await Product.findOne({ $or: orQuery });
+      if (!existing) return res.status(404).json({ message: "Product not found" });
+      if (
+        req.user.role === "vendor" &&
+        req.user.vendorId &&
+        existing.vendorId !== req.user.vendorId
+      ) {
+        return res.status(403).json({ message: "Cannot delete another vendor's product" });
+      }
+      await existing.deleteOne();
+      return res.json({ deleted: true, product: existing });
     }
 
+    const existingMem = memoryStore.products.findByIdentifier(id);
+    if (!existingMem) return res.status(404).json({ message: "Product not found" });
+    if (
+      req.user.role === "vendor" &&
+      req.user.vendorId &&
+      existingMem.vendorId !== req.user.vendorId
+    ) {
+      return res.status(403).json({ message: "Cannot delete another vendor's product" });
+    }
     const removed = memoryStore.products.deleteById(id);
-    if (!removed) return res.status(404).json({ message: "Product not found" });
     res.json({ deleted: true, product: removed });
   } catch (e) {
     res.status(500).json({ message: e.message });
@@ -163,13 +283,14 @@ router.delete("/:id", optionalAuth, async (req, res) => {
 
 router.post("/:slug/reviews", optionalAuth, async (req, res) => {
   try {
-    const { rating, comment, userName } = req.body;
-    if (!comment?.trim()) {
-      return res.status(400).json({ message: "Review comment is required" });
+    const comment = typeof req.body.comment === "string" ? req.body.comment.trim() : "";
+    if (comment.length < 2 || comment.length > 1000) {
+      return res.status(400).json({ message: "Review comment must be 2 to 1000 characters" });
     }
 
-    const reviewAuthor = userName || req.user?.name || "Verified Buyer";
-    const numRating = Math.min(5, Math.max(1, Number(rating) || 5));
+    const rawAuthor = typeof req.body.userName === "string" ? req.body.userName.trim() : "";
+    const reviewAuthor = (req.user?.name || rawAuthor || "Verified Buyer").slice(0, 60);
+    const numRating = Math.min(5, Math.max(1, Number(req.body.rating) || 5));
 
     if (isDbConnected()) {
       const param = req.params.slug;
@@ -183,7 +304,7 @@ router.post("/:slug/reviews", optionalAuth, async (req, res) => {
         user: req.user?.id || null,
         userName: reviewAuthor,
         rating: numRating,
-        comment: comment.trim(),
+        comment,
       });
       const count = (product.reviewsCount || 0) + 1;
       const avg =
@@ -201,10 +322,44 @@ router.post("/:slug/reviews", optionalAuth, async (req, res) => {
       user: req.user?.id || null,
       userName: reviewAuthor,
       rating: numRating,
-      comment: comment.trim(),
+      comment,
     });
     if (!product) return res.status(404).json({ message: "Product not found" });
     res.status(201).json(product);
+  } catch (e) {
+    res.status(500).json({ message: e.message });
+  }
+});
+
+router.delete("/:slug/reviews/:reviewId", protect, adminOnly, async (req, res) => {
+  try {
+    if (isDbConnected()) {
+      const param = req.params.slug;
+      const orQuery = [{ slug: param }];
+      if (/^[0-9a-fA-F]{24}$/.test(param)) orQuery.push({ _id: param });
+      if (!Number.isNaN(Number(param))) orQuery.push({ legacyId: Number(param) });
+      const product = await Product.findOne({ $or: orQuery });
+      if (!product) return res.status(404).json({ message: "Product not found" });
+      const before = product.reviews.length;
+      product.reviews = product.reviews.filter(
+        (r) => String(r._id) !== String(req.params.reviewId)
+      );
+      if (product.reviews.length === before) {
+        return res.status(404).json({ message: "Review not found" });
+      }
+      product.reviewsCount = Math.max(0, (product.reviewsCount || 1) - 1);
+      product.numReviews = product.reviewsCount;
+      if (product.reviews.length > 0) {
+        const avg = product.reviews.reduce((s, r) => s + r.rating, 0) / product.reviews.length;
+        product.rating = Number(avg.toFixed(1));
+      }
+      await product.save();
+      return res.json({ deleted: true, product });
+    }
+
+    const product = memoryStore.products.deleteReview(req.params.slug, req.params.reviewId);
+    if (!product) return res.status(404).json({ message: "Review or product not found" });
+    res.json({ deleted: true, product });
   } catch (e) {
     res.status(500).json({ message: e.message });
   }

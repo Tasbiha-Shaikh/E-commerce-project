@@ -3,7 +3,7 @@ import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 import Vendor from "../models/Vendor.js";
 import Settings from "../models/Settings.js";
-import { optionalAuth, protect } from "../middleware/auth.js";
+import { optionalAuth, protect, vendorOrAdmin } from "../middleware/auth.js";
 import { isDbConnected } from "../config/db.js";
 import { memoryStore } from "../config/memoryStore.js";
 import {
@@ -17,7 +17,7 @@ const router = express.Router();
 
 router.post("/validate-coupon", async (req, res) => {
   try {
-    const code = String(req.body.code || "").trim().toUpperCase();
+    const code = typeof req.body.code === "string" ? req.body.code.trim().toUpperCase() : "";
     if (!code) return res.status(400).json({ message: "Coupon code is required" });
 
     let coupon = null;
@@ -38,17 +38,25 @@ router.post("/validate-coupon", async (req, res) => {
 
 router.post("/", optionalAuth, async (req, res) => {
   try {
-    const { customer, phone, address, payment, items, couponCode } = req.body;
-    if (!items?.length || !customer || !address) {
+    const customer = typeof req.body.customer === "string" ? req.body.customer.trim() : "";
+    const phone = typeof req.body.phone === "string" ? req.body.phone.trim() : "";
+    const address = typeof req.body.address === "string" ? req.body.address.trim() : "";
+    const payment =
+      req.body.payment === "Cash on Delivery" ? "Cash on Delivery" : "Stripe Card";
+    const couponCode =
+      typeof req.body.couponCode === "string" ? req.body.couponCode.trim().toUpperCase() : "";
+    const items = Array.isArray(req.body.items) ? req.body.items : [];
+
+    if (!items.length || !customer || !address) {
       return res.status(400).json({ message: "Customer, address, and items are required" });
     }
 
     if (!isDbConnected()) {
       const order = memoryStore.orders.createMultiVendorOrder({
         userId: req.user?.id || null,
-        customer,
-        phone,
-        address,
+        customer: customer.slice(0, 100),
+        phone: phone.slice(0, 30),
+        address: address.slice(0, 250),
         payment,
         items,
         couponCode,
@@ -74,7 +82,7 @@ router.post("/", optionalAuth, async (req, res) => {
           message: `Insufficient stock for "${product.name}" (${product.stock} available)`,
         });
       }
-      const variant = item.variant || product.variants?.[0] || "Standard";
+      const variant = String(item.variant || product.variants?.[0] || "Standard").slice(0, 80);
       resolvedItems.push({ product, qty, variant });
       subtotal += product.price * qty;
     }
@@ -83,9 +91,7 @@ router.post("/", optionalAuth, async (req, res) => {
     const settings = await Settings.findOne({ key: "marketplace" });
     const commissionRate = settings?.commissionRate ?? DEFAULT_COMMISSION_RATE;
     const coupons = settings?.coupons?.length ? settings.coupons : SEED_COUPONS;
-    const coupon = couponCode
-      ? coupons.find((c) => c.code === String(couponCode).trim().toUpperCase())
-      : null;
+    const coupon = couponCode ? coupons.find((c) => c.code === couponCode) : null;
 
     let discount = 0;
     if (coupon && subtotal > 0) {
@@ -139,8 +145,8 @@ router.post("/", optionalAuth, async (req, res) => {
         masterId,
         vendorId: vid,
         vendorName: vendor?.name || "Verified Vendor",
-        customer,
-        address,
+        customer: customer.slice(0, 100),
+        address: address.slice(0, 250),
         items: group.items,
         itemSummaries: group.itemSummaries,
         subtotal: subSubtotal,
@@ -153,10 +159,10 @@ router.post("/", optionalAuth, async (req, res) => {
     const order = await Order.create({
       masterId,
       user: req.user?.id || null,
-      customer,
-      phone: phone || "",
-      address,
-      payment: payment || "Stripe Card",
+      customer: customer.slice(0, 100),
+      phone: phone.slice(0, 30),
+      address: address.slice(0, 250),
+      payment,
       couponCode: coupon?.code || "",
       subtotal,
       discount,
@@ -172,12 +178,24 @@ router.post("/", optionalAuth, async (req, res) => {
   }
 });
 
-router.get("/", optionalAuth, async (_req, res) => {
+// Scoped order listing: Admin sees all; Vendor sees vendor sub-orders; Customer sees only their own
+router.get("/", protect, async (req, res) => {
   try {
-    const orders = isDbConnected()
+    const allOrders = isDbConnected()
       ? await Order.find().sort({ createdAt: -1 }).lean()
       : memoryStore.orders.findAll();
-    res.json(orders);
+
+    if (req.user.role === "admin") {
+      return res.json(allOrders);
+    }
+    if (req.user.role === "vendor" && req.user.vendorId) {
+      const filtered = allOrders.filter((o) =>
+        (o.subOrders || []).some((s) => s.vendorId === req.user.vendorId)
+      );
+      return res.json(filtered);
+    }
+    const mine = allOrders.filter((o) => String(o.user) === String(req.user.id));
+    res.json(mine);
   } catch (e) {
     res.status(500).json({ message: e.message });
   }
@@ -194,7 +212,7 @@ router.get("/my", protect, async (req, res) => {
   }
 });
 
-router.put("/sub/:subId/status", async (req, res) => {
+router.put("/sub/:subId/status", protect, vendorOrAdmin, async (req, res) => {
   try {
     const { status } = req.body;
     const valid = ["Confirmed", "Processing", "Shipped", "Delivered", "Cancelled"];
@@ -206,6 +224,13 @@ router.put("/sub/:subId/status", async (req, res) => {
       const order = await Order.findOne({ "subOrders.subId": req.params.subId });
       if (!order) return res.status(404).json({ message: "Sub-order not found" });
       const sub = order.subOrders.find((s) => s.subId === req.params.subId);
+      if (
+        req.user.role === "vendor" &&
+        req.user.vendorId &&
+        sub.vendorId !== req.user.vendorId
+      ) {
+        return res.status(403).json({ message: "Cannot update another vendor's sub-order" });
+      }
       sub.status = status;
       await order.save();
       return res.json({ order, subOrder: sub });
@@ -213,6 +238,13 @@ router.put("/sub/:subId/status", async (req, res) => {
 
     const updated = memoryStore.orders.updateSubOrderStatus(req.params.subId, status);
     if (!updated) return res.status(404).json({ message: "Sub-order not found" });
+    if (
+      req.user.role === "vendor" &&
+      req.user.vendorId &&
+      updated.subOrder.vendorId !== req.user.vendorId
+    ) {
+      return res.status(403).json({ message: "Cannot update another vendor's sub-order" });
+    }
     res.json(updated);
   } catch (e) {
     res.status(500).json({ message: e.message });

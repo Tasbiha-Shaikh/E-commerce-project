@@ -97,8 +97,10 @@ export default function Navbar() {
   };
 
   const handleLogoClick = () => {
-    switchRoleView("customer");
-    resetFilters();
+    const ownPortal =
+      user?.role === "admin" ? "admin" : user?.role === "vendor" ? "vendor" : "customer";
+    switchRoleView(ownPortal);
+    if (ownPortal === "customer") resetFilters();
     if (pathname !== "/") router.push("/");
   };
 
@@ -126,50 +128,54 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
-            {/* Interactive Role Switcher (Customer / Vendor / Admin) */}
-            <div className="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl">
-              <span className="text-[10px] uppercase tracking-wider text-slate-400 px-2 font-bold">
-                Portal:
-              </span>
-              <button
-                type="button"
-                onClick={() => handlePortalClick("customer")}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
-                  roleView === "customer"
-                    ? "bg-brand-500 text-white"
-                    : "text-slate-300 hover:text-white"
-                }`}
-              >
-                Customer Store
-              </button>
-              <button
-                type="button"
-                onClick={() => handlePortalClick("vendor")}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
-                  roleView === "vendor"
-                    ? "bg-brand-500 text-white"
-                    : "text-slate-300 hover:text-white"
-                }`}
-              >
-                Vendor Dashboard
-              </button>
-              <button
-                type="button"
-                onClick={() => handlePortalClick("admin")}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
-                  roleView === "admin"
-                    ? "bg-brand-500 text-white"
-                    : "text-slate-300 hover:text-white"
-                }`}
-              >
-                Admin Panel
-              </button>
-            </div>
+            {/* Only show the user's own Portal badge after signing in */}
+            {user && (
+              <div className="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl">
+                <span className="text-[10px] uppercase tracking-wider text-slate-400 px-2 font-bold">
+                  Portal:
+                </span>
+                {user.role === "customer" && (
+                  <button
+                    type="button"
+                    onClick={() => handlePortalClick("customer")}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-500 text-white transition-all"
+                  >
+                    Customer Store
+                  </button>
+                )}
+                {user.role === "vendor" && (
+                  <button
+                    type="button"
+                    onClick={() => handlePortalClick("vendor")}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-500 text-white transition-all"
+                  >
+                    Vendor Dashboard
+                  </button>
+                )}
+                {user.role === "admin" && (
+                  <button
+                    type="button"
+                    onClick={() => handlePortalClick("admin")}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-500 text-white transition-all"
+                  >
+                    Admin Panel
+                  </button>
+                )}
+              </div>
+            )}
 
-            {/* Subtle Account Auth Link */}
-            <div className="hidden sm:flex items-center gap-2 text-[11px]">
+            {/* Account Auth Links */}
+            <div className="flex items-center gap-2 text-[11px]">
               {user ? (
                 <>
+                  {user.role === "admin" && (
+                    <Link
+                      href="/admin"
+                      className="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-bold"
+                    >
+                      /admin
+                    </Link>
+                  )}
                   <Link href="/account" className="text-slate-300 hover:text-white font-bold">
                     Hi, {user.name.split(" ")[0]}
                   </Link>

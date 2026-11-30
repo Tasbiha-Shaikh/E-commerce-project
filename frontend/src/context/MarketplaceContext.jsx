@@ -67,7 +67,7 @@ export function MarketplaceProvider({ children }) {
       if (data.coupons) setCoupons(data.coupons);
       if (data.commissionRate != null) setCommissionRate(data.commissionRate);
     } catch {
-      // Fallback: if API isn't up yet, keep current state
+      // Fallback if API isn't reachable
     } finally {
       setBootstrapped(true);
     }
@@ -77,7 +77,7 @@ export function MarketplaceProvider({ children }) {
     refreshBootstrap();
   }, [refreshBootstrap]);
 
-  // Hydrate localStorage state
+  // Hydrate localStorage state & listen to auth changes
   useEffect(() => {
     try {
       const savedCart = localStorage.getItem("marketpro_cart");
@@ -106,6 +106,7 @@ export function MarketplaceProvider({ children }) {
       } catch {
         setUser(null);
       }
+      refreshBootstrap();
     };
     window.addEventListener("auth-change", onAuthChange);
     window.addEventListener("storage", onAuthChange);
@@ -113,7 +114,7 @@ export function MarketplaceProvider({ children }) {
       window.removeEventListener("auth-change", onAuthChange);
       window.removeEventListener("storage", onAuthChange);
     };
-  }, []);
+  }, [refreshBootstrap]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -139,22 +140,62 @@ export function MarketplaceProvider({ children }) {
     });
   }, []);
 
-  const switchRoleView = useCallback((role) => {
-    setRoleView(role);
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+  const getAllowedRoleView = useCallback((u) => {
+    if (u?.role === "admin") return "admin";
+    if (u?.role === "vendor") return "vendor";
+    return "customer";
   }, []);
+
+  const switchRoleView = useCallback(
+    (role) => {
+      const allowed = getAllowedRoleView(user);
+      setRoleView(role === allowed ? role : allowed);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [user, getAllowedRoleView]
+  );
+
+  useEffect(() => {
+    setRoleView(getAllowedRoleView(user));
+  }, [user, getAllowedRoleView]);
+
+  const loginWithCredentials = useCallback(
+    async ({ email, password }) => {
+      const data = await api.login({ email, password });
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+      setUser(data.user);
+      window.dispatchEvent(new Event("auth-change"));
+      return data.user;
+    },
+    []
+  );
 
   const getVendor = useCallback(
     (id) =>
       vendors.find((v) => v.id === id || v.vendorId === id) ||
-      vendors[0] || { id: "v1", name: "NovaTech Official", rating: 4.9, sales: 4820, wallet: 0, status: "approved", badge: "Mall" },
+      vendors[0] || {
+        id: "v1",
+        name: "NovaTech Official",
+        rating: 4.9,
+        sales: 4820,
+        wallet: 0,
+        status: "approved",
+        badge: "Mall",
+      },
     [vendors]
   );
 
   const findProductById = useCallback(
-    (id) => products.find((p) => getProductId(p) === String(id) || String(p._id) === String(id) || p.slug === String(id)),
+    (id) =>
+      products.find(
+        (p) =>
+          getProductId(p) === String(id) ||
+          String(p._id) === String(id) ||
+          p.slug === String(id)
+      ),
     [products]
   );
 
@@ -180,7 +221,10 @@ export function MarketplaceProvider({ children }) {
           return updated;
         }
         showToast(`Added "${p.name}" to cart`);
-        return [...prev, { productId: pid, slug: p.slug, variant: chosenVariant, qty: Math.min(p.stock, qtyToAdd) }];
+        return [
+          ...prev,
+          { productId: pid, slug: p.slug, variant: chosenVariant, qty: Math.min(p.stock, qtyToAdd) },
+        ];
       });
     },
     [findProductById, showToast]
@@ -215,18 +259,18 @@ export function MarketplaceProvider({ children }) {
     async (codeRaw) => {
       const code = String(codeRaw || "").trim().toUpperCase();
       if (!code) return false;
-      const localFound = coupons.find((c) => c.code === code);
-      if (localFound) {
-        setActiveCoupon(localFound);
-        showToast(`Coupon ${localFound.code} applied!`);
-        return true;
-      }
       try {
         const res = await api.validateCoupon(code);
         setActiveCoupon(res.coupon);
         showToast(`Coupon ${res.coupon.code} applied!`);
         return true;
       } catch {
+        const localFound = coupons.find((c) => c.code === code);
+        if (localFound) {
+          setActiveCoupon(localFound);
+          showToast(`Coupon ${localFound.code} applied!`);
+          return true;
+        }
         showToast("Invalid coupon code", "warn");
         return false;
       }
@@ -290,7 +334,6 @@ export function MarketplaceProvider({ children }) {
     [showToast]
   );
 
-  // Filters
   const scrollToCatalog = () => {
     if (typeof document !== "undefined") {
       const el = document.getElementById("catalogSection");
@@ -319,7 +362,6 @@ export function MarketplaceProvider({ children }) {
     setFilterState(INITIAL_FILTERS);
   }, []);
 
-  // Backend mutations
   const placeMultiVendorOrder = useCallback(
     async ({ customer, phone, address, payment }) => {
       const payload = {
@@ -335,6 +377,7 @@ export function MarketplaceProvider({ children }) {
         })),
       };
       const order = await api.placeOrder(payload);
+      setOrders((prev) => [order, ...prev]);
       clearCart();
       await refreshBootstrap();
       return order;
@@ -348,6 +391,16 @@ export function MarketplaceProvider({ children }) {
       await refreshBootstrap();
       showToast(`Published "${created.name}" to marketplace!`);
       return created;
+    },
+    [refreshBootstrap, showToast]
+  );
+
+  const updateMarketplaceProduct = useCallback(
+    async (id, body) => {
+      const updated = await api.updateProduct(id, body);
+      await refreshBootstrap();
+      showToast(`Updated "${updated.name}"`);
+      return updated;
     },
     [refreshBootstrap, showToast]
   );
@@ -432,6 +485,7 @@ export function MarketplaceProvider({ children }) {
     resetFilters,
     user,
     setUser,
+    loginWithCredentials,
     logout,
     cart,
     cartCount: cart.reduce((s, i) => s + i.qty, 0),
@@ -463,6 +517,7 @@ export function MarketplaceProvider({ children }) {
     findProductById,
     placeMultiVendorOrder,
     addVendorProduct,
+    updateMarketplaceProduct,
     removeVendorProduct,
     updateSubOrderStatus,
     requestVendorPayout,

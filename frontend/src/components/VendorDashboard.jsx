@@ -1,14 +1,17 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMarketplace } from "../context/MarketplaceContext";
 import { fmt, getProductId } from "../data/constants";
+import ImageUploader from "./ImageUploader";
 
 export default function VendorDashboard() {
   const {
+    user,
     categories,
     vendors,
     products,
     orders,
+    loginWithCredentials,
     addVendorProduct,
     removeVendorProduct,
     updateSubOrderStatus,
@@ -16,7 +19,12 @@ export default function VendorDashboard() {
     showToast,
   } = useMarketplace();
 
-  const [activeVendorId, setActiveVendorId] = useState("v1");
+  const isPrivileged = user?.role === "vendor" || user?.role === "admin";
+  const [activeVendorId, setActiveVendorId] = useState(user?.vendorId || "v1");
+  const [loginForm, setLoginForm] = useState({ email: "", password: "" });
+  const [loginError, setLoginError] = useState("");
+  const [loggingIn, setLoggingIn] = useState(false);
+
   const [form, setForm] = useState({
     name: "",
     category: categories[0]?.name || "Electronics",
@@ -25,8 +33,15 @@ export default function VendorDashboard() {
     comparePrice: "",
     stock: "",
     variants: "",
+    image: "",
   });
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (user?.role === "vendor" && user?.vendorId) {
+      setActiveVendorId(user.vendorId);
+    }
+  }, [user]);
 
   const activeVendor = useMemo(
     () =>
@@ -52,6 +67,24 @@ export default function VendorDashboard() {
 
   const lowStockCount = vProducts.filter((p) => Number(p.stock) <= 5).length;
 
+  const handleVendorLogin = async (e) => {
+    e.preventDefault();
+    setLoginError("");
+    setLoggingIn(true);
+    try {
+      const logged = await loginWithCredentials(loginForm);
+      if (logged.role !== "vendor" && logged.role !== "admin") {
+        setLoginError("This account does not have Vendor or Admin access.");
+      } else {
+        showToast(`Signed in to Seller Center as ${logged.name}`);
+      }
+    } catch (err) {
+      setLoginError(err.message || "Sign in failed");
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
   const handleAddProduct = async (e) => {
     e.preventDefault();
     setSubmitting(true);
@@ -64,6 +97,7 @@ export default function VendorDashboard() {
         price: parseFloat(form.price),
         comparePrice: parseFloat(form.comparePrice) || 0,
         stock: parseInt(form.stock, 10) || 10,
+        image: form.image,
         variants: form.variants.trim()
           ? form.variants.split(",").map((s) => s.trim())
           : ["Standard"],
@@ -76,6 +110,7 @@ export default function VendorDashboard() {
         comparePrice: "",
         stock: "",
         variants: "",
+        image: "",
       });
     } catch (err) {
       showToast(err.message || "Failed to publish product", "warn");
@@ -83,6 +118,56 @@ export default function VendorDashboard() {
       setSubmitting(false);
     }
   };
+
+  if (!isPrivileged) {
+    return (
+      <section className="max-w-md mx-auto px-4 py-14">
+        <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+          <div>
+            <span className="px-2.5 py-0.5 rounded-lg bg-brand-100 text-brand-600 text-[10px] font-black uppercase">
+              Vendor Seller Center
+            </span>
+            <h1 className="text-2xl font-black mt-1">Seller Sign In</h1>
+            <p className="text-xs text-slate-500">
+              Vendor authentication protects store products, split sub-orders, and wallet payouts.
+            </p>
+          </div>
+
+          <form onSubmit={handleVendorLogin} className="space-y-3 text-xs">
+            <div>
+              <label className="block font-bold text-slate-500 uppercase mb-1">Email</label>
+              <input
+                type="email"
+                required
+                value={loginForm.email}
+                onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
+                placeholder="seller@example.com"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:border-brand-500"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-slate-500 uppercase mb-1">Password</label>
+              <input
+                type="password"
+                required
+                value={loginForm.password}
+                onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:border-brand-500"
+              />
+            </div>
+            {loginError && <p className="text-rose-500 font-bold">{loginError}</p>}
+            <button
+              type="submit"
+              disabled={loggingIn}
+              className="w-full py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-extrabold uppercase tracking-wider shadow-lg"
+            >
+              {loggingIn ? "Signing In..." : "Enter Seller Center"}
+            </button>
+          </form>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-6">
@@ -94,8 +179,9 @@ export default function VendorDashboard() {
             </span>
             <select
               value={activeVendorId}
+              disabled={user?.role === "vendor"}
               onChange={(e) => setActiveVendorId(e.target.value)}
-              className="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold outline-none"
+              className="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold outline-none disabled:opacity-80"
             >
               {vendors.map((v) => {
                 const vid = v.id || v.vendorId;
@@ -131,7 +217,7 @@ export default function VendorDashboard() {
           <p className="text-2xl font-black text-emerald-600 mt-1">
             {fmt(activeVendor.wallet)}
           </p>
-          <span className="text-[11px] text-slate-500">After 10% platform commission</span>
+          <span className="text-[11px] text-slate-500">After platform commission</span>
         </div>
 
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
@@ -199,7 +285,7 @@ export default function VendorDashboard() {
                   value={form.brand}
                   onChange={(e) => setForm({ ...form, brand: e.target.value })}
                   placeholder="Sony / Nike"
-                  className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none"
                 />
               </div>
             </div>
@@ -260,6 +346,11 @@ export default function VendorDashboard() {
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none"
               />
             </div>
+
+            <ImageUploader
+              value={form.image}
+              onChange={(url) => setForm({ ...form, image: url })}
+            />
 
             <button
               type="submit"

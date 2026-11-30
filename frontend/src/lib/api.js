@@ -20,7 +20,8 @@ async function request(path, opts = {}) {
 }
 
 export const api = {
-  // Bootstrap & Settings
+  // Health & Bootstrap
+  getHealth: () => request("/health"),
   getBootstrap: () => request("/marketplace/bootstrap"),
   updateCommissionRate: (commissionRate) =>
     request("/marketplace/commission", {
@@ -46,6 +47,8 @@ export const api = {
   getMe: () => request("/auth/me"),
   updateProfile: (body) =>
     request("/auth/profile", { method: "PUT", body: JSON.stringify(body) }),
+  updatePassword: (body) =>
+    request("/auth/password", { method: "PUT", body: JSON.stringify(body) }),
 
   // Products
   getProducts: (params = {}) => {
@@ -61,6 +64,8 @@ export const api = {
   getProduct: (slug) => request(`/products/${slug}`),
   createProduct: (body) =>
     request("/products", { method: "POST", body: JSON.stringify(body) }),
+  updateProduct: (id, body) =>
+    request(`/products/${id}`, { method: "PUT", body: JSON.stringify(body) }),
   deleteProduct: (id) =>
     request(`/products/${id}`, { method: "DELETE" }),
   addReview: (slug, body) =>
@@ -68,6 +73,8 @@ export const api = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+  deleteReview: (slug, reviewId) =>
+    request(`/products/${slug}/reviews/${reviewId}`, { method: "DELETE" }),
 
   // Vendors
   getVendors: () => request("/vendors"),
@@ -91,4 +98,22 @@ export const api = {
       method: "PUT",
       body: JSON.stringify({ status }),
     }),
+
+  // Admin Portal
+  getAdminOverview: () => request("/admin/overview"),
+  createCoupon: (body) =>
+    request("/admin/coupons", { method: "POST", body: JSON.stringify(body) }),
+  deleteCoupon: (code) =>
+    request(`/admin/coupons/${encodeURIComponent(code)}`, { method: "DELETE" }),
+  updateQueryStatus: (id, status) =>
+    request(`/admin/queries/${id}`, {
+      method: "PUT",
+      body: JSON.stringify({ status }),
+    }),
+  deleteQuery: (id) =>
+    request(`/admin/queries/${id}`, { method: "DELETE" }),
+
+  // Supabase Image Upload
+  uploadImage: (body) =>
+    request("/upload/image", { method: "POST", body: JSON.stringify(body) }),
 };

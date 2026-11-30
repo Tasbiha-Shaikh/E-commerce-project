@@ -5,24 +5,52 @@ import Order from "../models/Order.js";
 import Settings from "../models/Settings.js";
 import Newsletter from "../models/Newsletter.js";
 import ContactMessage from "../models/ContactMessage.js";
+import { adminOnly, optionalAuth, protect } from "../middleware/auth.js";
 import { isDbConnected } from "../config/db.js";
 import { memoryStore } from "../config/memoryStore.js";
 import { CATEGORIES, DEFAULT_COMMISSION_RATE, SEED_COUPONS } from "../data/seedData.js";
 
 const router = express.Router();
 
-router.get("/bootstrap", async (_req, res) => {
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+router.get("/bootstrap", optionalAuth, async (req, res) => {
   try {
+    const isPrivileged = req.user?.role === "admin" || req.user?.role === "vendor";
+
     if (isDbConnected()) {
-      const [products, vendors, orders, settings] = await Promise.all([
+      const [products, vendors, settings] = await Promise.all([
         Product.find().lean(),
         Vendor.find().lean(),
-        Order.find().sort({ createdAt: -1 }).lean(),
         Settings.findOne({ key: "marketplace" }).lean(),
       ]);
+
+      let orders = [];
+      if (req.user?.role === "admin") {
+        orders = await Order.find().sort({ createdAt: -1 }).lean();
+      } else if (req.user?.role === "vendor" && req.user.vendorId) {
+        orders = await Order.find({ "subOrders.vendorId": req.user.vendorId })
+          .sort({ createdAt: -1 })
+          .lean();
+      } else if (req.user?.id) {
+        orders = await Order.find({ user: req.user.id }).sort({ createdAt: -1 }).lean();
+      }
+
+      const safeVendors = vendors.map((v) => ({
+        id: v.vendorId || v.id,
+        vendorId: v.vendorId || v.id,
+        name: v.name,
+        slug: v.slug,
+        rating: v.rating,
+        sales: v.sales,
+        status: v.status,
+        badge: v.badge,
+        ...(isPrivileged ? { wallet: v.wallet } : {}),
+      }));
+
       return res.json({
         categories: CATEGORIES,
-        vendors: vendors.map((v) => ({ ...v, id: v.vendorId || v.id })),
+        vendors: safeVendors,
         products,
         orders,
         commissionRate: settings?.commissionRate ?? DEFAULT_COMMISSION_RATE,
@@ -31,11 +59,34 @@ router.get("/bootstrap", async (_req, res) => {
     }
 
     const settings = memoryStore.settings.get();
+    const allOrders = memoryStore.orders.findAll();
+    let orders = [];
+    if (req.user?.role === "admin") orders = allOrders;
+    else if (req.user?.role === "vendor" && req.user.vendorId) {
+      orders = allOrders.filter((o) =>
+        (o.subOrders || []).some((s) => s.vendorId === req.user.vendorId)
+      );
+    } else if (req.user?.id) {
+      orders = allOrders.filter((o) => String(o.user) === String(req.user.id));
+    }
+
+    const safeVendors = memoryStore.vendors.findAll().map((v) => ({
+      id: v.vendorId || v.id,
+      vendorId: v.vendorId || v.id,
+      name: v.name,
+      slug: v.slug,
+      rating: v.rating,
+      sales: v.sales,
+      status: v.status,
+      badge: v.badge,
+      ...(isPrivileged ? { wallet: v.wallet } : {}),
+    }));
+
     res.json({
       categories: settings.categories,
-      vendors: memoryStore.vendors.findAll(),
+      vendors: safeVendors,
       products: memoryStore.products.findAll(),
-      orders: memoryStore.orders.findAll(),
+      orders,
       commissionRate: settings.commissionRate,
       coupons: settings.coupons,
     });
@@ -44,7 +95,7 @@ router.get("/bootstrap", async (_req, res) => {
   }
 });
 
-router.put("/commission", async (req, res) => {
+router.put("/commission", protect, adminOnly, async (req, res) => {
   try {
     const rate = Math.min(50, Math.max(1, Number(req.body.commissionRate) || 10));
     if (isDbConnected()) {
@@ -64,8 +115,8 @@ router.put("/commission", async (req, res) => {
 
 router.post("/newsletter", async (req, res) => {
   try {
-    const email = String(req.body.email || "").trim().toLowerCase();
-    if (!email || !email.includes("@")) {
+    const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    if (!email || !EMAIL_RE.test(email)) {
       return res.status(400).json({ message: "Valid email is required" });
     }
 
@@ -82,22 +133,41 @@ router.post("/newsletter", async (req, res) => {
 
 router.post("/contact", async (req, res) => {
   try {
-    const { name, email, subject, message } = req.body;
-    if (!name || !email || !message) {
-      return res.status(400).json({ message: "Name, email, and message are required" });
+    const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+    const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const subject =
+      typeof req.body.subject === "string" && req.body.subject.trim()
+        ? req.body.subject.trim().slice(0, 120)
+        : "General Inquiry";
+    const message = typeof req.body.message === "string" ? req.body.message.trim() : "";
+
+    if (!name || !EMAIL_RE.test(email) || message.length < 3 || message.length > 2000) {
+      return res.status(400).json({
+        message: "Valid name, email, and message (3-2000 chars) are required",
+      });
     }
 
     const msg = isDbConnected()
-      ? await ContactMessage.create({ name, email, subject, message })
-      : memoryStore.contact.create({ name, email, subject, message });
+      ? await ContactMessage.create({
+          name: name.slice(0, 80),
+          email,
+          subject,
+          message,
+        })
+      : memoryStore.contact.create({
+          name: name.slice(0, 80),
+          email,
+          subject,
+          message,
+        });
 
-    res.status(201).json(msg);
+    res.status(201).json({ _id: msg._id, status: msg.status, createdAt: msg.createdAt });
   } catch (e) {
     res.status(500).json({ message: e.message });
   }
 });
 
-router.get("/contact", async (_req, res) => {
+router.get("/contact", protect, adminOnly, async (_req, res) => {
   try {
     const messages = isDbConnected()
       ? await ContactMessage.find().sort({ createdAt: -1 }).lean()

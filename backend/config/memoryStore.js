@@ -24,6 +24,7 @@ const demoUsers = [
     email: "alex@marketpro.com",
     password: bcrypt.hashSync("password123", 8),
     role: "customer",
+    vendorId: "",
     phone: "+1 (555) 234-8910",
     savedAddress: {
       fullName: "Alex Morgan",
@@ -38,11 +39,24 @@ const demoUsers = [
     createdAt: new Date().toISOString(),
   },
   {
+    _id: "user_vendor_1",
+    name: "NovaTech Seller",
+    email: "vendor@marketpro.com",
+    password: bcrypt.hashSync("vendor123", 8),
+    role: "vendor",
+    vendorId: "v1",
+    phone: "+1 (555) 444-2200",
+    savedAddress: {},
+    wishlist: [],
+    createdAt: new Date().toISOString(),
+  },
+  {
     _id: "user_admin_1",
     name: "Super Admin",
     email: "admin@marketpro.com",
     password: bcrypt.hashSync("admin123", 8),
     role: "admin",
+    vendorId: "",
     phone: "+1 (555) 900-1111",
     savedAddress: {
       fullName: "Super Admin",
@@ -74,6 +88,8 @@ export const memoryStore = {
     findByEmail: (email) =>
       state.users.find((u) => u.email === String(email).toLowerCase()) || null,
     findById: (id) => state.users.find((u) => String(u._id) === String(id)) || null,
+    findAllSafe: () =>
+      state.users.map(({ password: _pw, ...rest }) => rest),
     create: ({ name, email, password, role = "customer" }) => {
       const user = {
         _id: newId(),
@@ -81,6 +97,7 @@ export const memoryStore = {
         email: String(email).toLowerCase(),
         password,
         role,
+        vendorId: "",
         phone: "",
         savedAddress: {},
         wishlist: [],
@@ -138,17 +155,14 @@ export const memoryStore = {
         throw new Error("name and price are required");
       }
       const idNum = Date.now();
-      const slug = data.slug || `${slugify(data.name)}-${idNum}`;
-      if (state.products.some((p) => p.slug === slug)) {
-        throw new Error("Product slug already exists");
-      }
+      const slug = `${slugify(data.name)}-${idNum}`;
       const vendor = memoryStore.vendors.findById(data.vendorId || "v1");
       const product = {
         _id: String(idNum),
         id: idNum,
         legacyId: idNum,
         slug,
-        name: data.name,
+        name: String(data.name).trim(),
         category: data.category || "Electronics",
         subCategory: data.subCategory || "General",
         brand: data.brand || "MarketPro",
@@ -156,11 +170,11 @@ export const memoryStore = {
         price: Number(data.price),
         comparePrice: Number(data.comparePrice || 0),
         compareAtPrice: data.comparePrice ? Number(data.comparePrice) : null,
-        stock: Number(data.stock ?? 10),
-        rating: Number(data.rating ?? 5.0),
-        reviewsCount: Number(data.reviewsCount ?? 1),
-        numReviews: Number(data.reviewsCount ?? 1),
-        sold: Number(data.sold ?? 0),
+        stock: Math.max(0, parseInt(data.stock ?? 10, 10) || 0),
+        rating: 5.0,
+        reviewsCount: 0,
+        numReviews: 0,
+        sold: 0,
         isFlash: Boolean(data.isFlash),
         variants: Array.isArray(data.variants) && data.variants.length ? data.variants : ["Standard"],
         image:
@@ -168,10 +182,8 @@ export const memoryStore = {
           `https://placehold.co/600x450/f85606/ffffff?text=${encodeURIComponent(data.name)}`,
         desc:
           data.desc ||
-          data.description ||
           `Brand new ${data.name} by ${data.brand || "MarketPro"}, fulfilled directly by ${vendor?.name || "Verified Vendor"}.`,
         description:
-          data.description ||
           data.desc ||
           `Brand new ${data.name} by ${data.brand || "MarketPro"}, fulfilled directly by ${vendor?.name || "Verified Vendor"}.`,
         reviews: [],
@@ -183,7 +195,24 @@ export const memoryStore = {
     updateById: (id, patch) => {
       const p = memoryStore.products.findByIdentifier(id);
       if (!p) return null;
-      Object.assign(p, patch);
+      if (patch.name !== undefined) p.name = String(patch.name).trim();
+      if (patch.category !== undefined) p.category = String(patch.category).trim();
+      if (patch.subCategory !== undefined) p.subCategory = String(patch.subCategory).trim();
+      if (patch.brand !== undefined) p.brand = String(patch.brand).trim();
+      if (patch.vendorId !== undefined) p.vendorId = String(patch.vendorId);
+      if (patch.price !== undefined) p.price = Math.max(0, Number(patch.price));
+      if (patch.comparePrice !== undefined) {
+        p.comparePrice = Math.max(0, Number(patch.comparePrice) || 0);
+        p.compareAtPrice = p.comparePrice || null;
+      }
+      if (patch.stock !== undefined) p.stock = Math.max(0, parseInt(patch.stock, 10) || 0);
+      if (patch.isFlash !== undefined) p.isFlash = Boolean(patch.isFlash);
+      if (patch.image !== undefined) p.image = String(patch.image);
+      if (patch.desc !== undefined) {
+        p.desc = String(patch.desc);
+        p.description = String(patch.desc);
+      }
+      if (patch.variants !== undefined) p.variants = patch.variants;
       return p;
     },
     deleteById: (id) => {
@@ -209,11 +238,25 @@ export const memoryStore = {
       const count = (p.reviewsCount || 0) + 1;
       const avg =
         p.reviewsCount > 0
-          ? ((p.rating * p.reviewsCount + newReview.rating) / count).toFixed(1)
-          : newReview.rating.toFixed(1);
+          ? (p.rating * p.reviewsCount + newReview.rating) / count
+          : newReview.rating;
       p.reviewsCount = count;
       p.numReviews = count;
-      p.rating = Number(avg);
+      p.rating = Number(avg.toFixed(1));
+      return p;
+    },
+    deleteReview: (slugOrId, reviewId) => {
+      const p = memoryStore.products.findByIdentifier(slugOrId);
+      if (!p || !Array.isArray(p.reviews)) return null;
+      const before = p.reviews.length;
+      p.reviews = p.reviews.filter((r) => String(r._id) !== String(reviewId));
+      if (p.reviews.length === before) return null;
+      p.reviewsCount = Math.max(0, (p.reviewsCount || 1) - 1);
+      p.numReviews = p.reviewsCount;
+      if (p.reviews.length > 0) {
+        const avg = p.reviews.reduce((s, r) => s + r.rating, 0) / p.reviews.length;
+        p.rating = Number(avg.toFixed(1));
+      }
       return p;
     },
   },
@@ -232,7 +275,9 @@ export const memoryStore = {
       let subtotal = 0;
 
       for (const item of items) {
-        const product = memoryStore.products.findByIdentifier(item.productId || item._id || item.id || item.slug);
+        const product = memoryStore.products.findByIdentifier(
+          item.productId || item._id || item.id || item.slug
+        );
         if (!product) throw new Error(`Product not found: ${item.productId || item.name}`);
         const qty = Math.max(1, parseInt(item.qty, 10) || 1);
         if (product.stock < qty) {
@@ -353,6 +398,26 @@ export const memoryStore = {
       const normalized = String(code || "").trim().toUpperCase();
       return state.coupons.find((c) => c.code === normalized) || null;
     },
+    addCoupon: ({ code, type, value, description }) => {
+      const normalized = String(code || "").trim().toUpperCase();
+      if (!normalized) throw new Error("Coupon code is required");
+      if (state.coupons.some((c) => c.code === normalized)) {
+        throw new Error("Coupon code already exists");
+      }
+      const coupon = {
+        code: normalized,
+        type: type === "fixed" ? "fixed" : "percentage",
+        value: Math.max(1, Number(value) || 10),
+        description: description || `${value} OFF`,
+      };
+      state.coupons.push(coupon);
+      return [...state.coupons];
+    },
+    deleteCoupon: (code) => {
+      const normalized = String(code || "").trim().toUpperCase();
+      state.coupons = state.coupons.filter((c) => c.code !== normalized);
+      return [...state.coupons];
+    },
   },
   newsletter: {
     subscribe: (email) => {
@@ -360,6 +425,7 @@ export const memoryStore = {
       if (!state.newsletter.includes(clean)) state.newsletter.push(clean);
       return { email: clean, subscribed: true };
     },
+    findAll: () => [...state.newsletter],
   },
   contact: {
     create: (data) => {
@@ -368,5 +434,17 @@ export const memoryStore = {
       return msg;
     },
     findAll: () => [...state.contactMessages],
+    updateStatus: (id, status) => {
+      const msg = state.contactMessages.find((m) => String(m._id) === String(id));
+      if (!msg) return null;
+      msg.status = status;
+      return msg;
+    },
+    deleteById: (id) => {
+      const idx = state.contactMessages.findIndex((m) => String(m._id) === String(id));
+      if (idx === -1) return null;
+      const [removed] = state.contactMessages.splice(idx, 1);
+      return removed;
+    },
   },
 };

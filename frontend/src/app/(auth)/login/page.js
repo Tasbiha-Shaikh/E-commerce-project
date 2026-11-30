@@ -2,12 +2,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { api } from "@/lib/api";
 import { useMarketplace } from "@/context/MarketplaceContext";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { showToast } = useMarketplace();
+  const { loginWithCredentials, switchRoleView, showToast } = useMarketplace();
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -17,12 +16,18 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
     try {
-      const data = await api.login(form);
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
-      window.dispatchEvent(new Event("auth-change"));
-      showToast(`Welcome back, ${data.user.name}!`);
-      router.push("/");
+      const user = await loginWithCredentials(form);
+      showToast(`Welcome back, ${user.name}!`);
+      if (user.role === "admin") {
+        switchRoleView("admin");
+        router.push("/admin");
+      } else if (user.role === "vendor") {
+        switchRoleView("vendor");
+        router.push("/");
+      } else {
+        switchRoleView("customer");
+        router.push("/");
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -39,32 +44,8 @@ export default function LoginPage() {
           </span>
           <h1 className="text-2xl font-black mt-1">Sign In</h1>
           <p className="text-xs text-slate-500">
-            Access your saved shipping addresses, order history, and vendor tools.
+            Access your saved shipping addresses, order history, vendor center, or admin portal.
           </p>
-        </div>
-
-        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 text-[11px] space-y-1.5">
-          <p className="font-bold text-slate-500 uppercase">Quick Demo Accounts:</p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                setForm({ email: "alex@marketpro.com", password: "password123" })
-              }
-              className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold hover:border-brand-500"
-            >
-              Customer (alex@marketpro.com)
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setForm({ email: "admin@marketpro.com", password: "admin123" })
-              }
-              className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold hover:border-brand-500"
-            >
-              Admin (admin@marketpro.com)
-            </button>
-          </div>
         </div>
 
         <form onSubmit={submit} className="space-y-3 text-xs">
@@ -75,7 +56,7 @@ export default function LoginPage() {
               required
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="alex@marketpro.com"
+              placeholder="you@example.com"
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:border-brand-500"
             />
           </div>

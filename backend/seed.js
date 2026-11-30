@@ -5,6 +5,7 @@ import Product from "./models/Product.js";
 import Vendor from "./models/Vendor.js";
 import User from "./models/User.js";
 import Settings from "./models/Settings.js";
+import { getMongoConnectionConfig } from "./config/db.js";
 import {
   DEFAULT_COMMISSION_RATE,
   SEED_COUPONS,
@@ -15,9 +16,15 @@ import {
 dotenv.config();
 
 const seedDB = async () => {
+  const config = getMongoConnectionConfig();
+  if (!config) {
+    console.error("❌ Please add MONGO_URI to backend/.env before running npm run seed.");
+    process.exit(1);
+  }
+
   try {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log("✅ MongoDB Connected for Seeding");
+    await mongoose.connect(config.uri, config.options);
+    console.log(`✅ MongoDB Connected for Seeding (${mongoose.connection.name})`);
 
     await Vendor.deleteMany({});
     await Vendor.insertMany(
@@ -46,12 +53,11 @@ const seedDB = async () => {
       { upsert: true, new: true }
     );
 
-    const existingCustomer = await User.findOne({ email: "alex@marketpro.com" });
-    if (!existingCustomer) {
-      await User.create({
+    const accounts = [
+      {
         name: "Alex Morgan",
         email: "alex@marketpro.com",
-        password: await bcrypt.hash("password123", 10),
+        password: "password123",
         role: "customer",
         phone: "+1 (555) 234-8910",
         savedAddress: {
@@ -63,18 +69,32 @@ const seedDB = async () => {
           postalCode: "94107",
           country: "United States",
         },
-      });
-    }
-
-    const existingAdmin = await User.findOne({ email: "admin@marketpro.com" });
-    if (!existingAdmin) {
-      await User.create({
+      },
+      {
+        name: "NovaTech Seller",
+        email: "vendor@marketpro.com",
+        password: "vendor123",
+        role: "vendor",
+        vendorId: "v1",
+        phone: "+1 (555) 444-2200",
+      },
+      {
         name: "Super Admin",
         email: "admin@marketpro.com",
-        password: await bcrypt.hash("admin123", 10),
+        password: "admin123",
         role: "admin",
         phone: "+1 (555) 900-1111",
-      });
+      },
+    ];
+
+    for (const acc of accounts) {
+      const exists = await User.findOne({ email: acc.email });
+      if (!exists) {
+        await User.create({
+          ...acc,
+          password: await bcrypt.hash(acc.password, 10),
+        });
+      }
     }
 
     console.log(

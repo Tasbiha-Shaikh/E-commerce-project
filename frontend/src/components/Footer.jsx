@@ -6,12 +6,15 @@ import { useMarketplace } from "../context/MarketplaceContext";
 export default function Footer() {
   const router = useRouter();
   const pathname = usePathname();
-  const { setOrdersModalOpen, switchRoleView } = useMarketplace();
+  const { user, setOrdersModalOpen, switchRoleView } = useMarketplace();
 
   const goPortal = (role) => {
     switchRoleView(role);
     if (pathname !== "/") router.push("/");
   };
+
+  const isVendor = user?.role === "vendor";
+  const isAdmin = user?.role === "admin";
 
   return (
     <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-12 mt-8">
@@ -54,27 +57,46 @@ export default function Footer() {
 
         <div>
           <h4 className="font-extrabold uppercase text-slate-900 dark:text-white mb-3">
-            Make Money With Us
+            {isAdmin || isVendor ? "Your Portal" : "Quick Links"}
           </h4>
           <ul className="space-y-2 text-slate-500">
-            <li>
-              <button
-                type="button"
-                onClick={() => goPortal("vendor")}
-                className="hover:text-brand-500 font-bold"
-              >
-                Sell on MarketPro
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => goPortal("admin")}
-                className="hover:text-brand-500"
-              >
-                Admin Governance Portal
-              </button>
-            </li>
+            {isVendor && (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => goPortal("vendor")}
+                  className="hover:text-brand-500 font-bold"
+                >
+                  Vendor Dashboard
+                </button>
+              </li>
+            )}
+            {isAdmin && (
+              <li>
+                <Link href="/admin" className="hover:text-brand-500 font-bold">
+                  Admin Governance Portal
+                </Link>
+              </li>
+            )}
+            {!isVendor && !isAdmin && (
+              <>
+                <li>
+                  <Link href="/account" className="hover:text-brand-500">
+                    My Account
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/cart" className="hover:text-brand-500">
+                    Shopping Cart
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/contact" className="hover:text-brand-500">
+                    Contact Support
+                  </Link>
+                </li>
+              </>
+            )}
           </ul>
         </div>
 
