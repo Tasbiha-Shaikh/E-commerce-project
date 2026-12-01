@@ -39,7 +39,7 @@ export default function RegisterPage() {
           </span>
           <h1 className="text-2xl font-black mt-1">Create Account</h1>
           <p className="text-xs text-slate-500">
-            Shop across 18 departments and track multi-vendor sub-orders live.
+            Shop across different categories  and track multi-vendor sub-orders live.
           </p>
         </div>
 

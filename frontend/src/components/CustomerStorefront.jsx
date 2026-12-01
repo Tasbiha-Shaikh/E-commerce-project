@@ -173,7 +173,7 @@ export default function CustomerStorefront() {
       <section className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-            Shop by Category (18 Departments)
+            Shop by Category 
           </h2>
           <button
             type="button"
@@ -331,7 +331,7 @@ export default function CustomerStorefront() {
                 onChange={(e) => filterCategory(e.target.value, false)}
                 className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold outline-none"
               >
-                <option value="All">All 18 Categories</option>
+                <option value="All">All  Categories</option>
                 {categories.map((c) => (
                   <option key={c.name} value={c.name}>
                     {c.icon} {c.name}

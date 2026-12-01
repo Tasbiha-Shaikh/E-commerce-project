@@ -41,7 +41,7 @@ export default function AboutPage() {
             href="/"
             className="inline-block px-7 py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-extrabold uppercase tracking-wider shadow-lg"
           >
-            Explore 18 Departments
+            Explore Now
           </Link>
         </div>
       </div>

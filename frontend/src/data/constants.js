@@ -22,7 +22,7 @@ export const DEFAULT_CATEGORIES = [
 export const HERO_SLIDES = [
   {
     badge: "11.11 GLOBAL MARKETPLACE",
-    title: "Shop 18 Departments From Verified Flagship Vendors.",
+    title: "Shop  From Verified Flagship Vendors.",
     sub: "Split-cart multi-vendor checkout, instant Stripe & COD payments, and live sub-order tracking.",
     cta: "Explore Catalog",
     img: "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=700&q=80",

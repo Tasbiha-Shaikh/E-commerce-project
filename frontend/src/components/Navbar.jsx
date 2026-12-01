@@ -127,9 +127,9 @@ export default function Navbar() {
             </button>
           </div>
 
-          <div className="flex items-center gap-3 flex-wrap">
-            {/* Only show the user's own Portal badge after signing in */}
-            {user && (
+          {user && (
+            <div className="flex items-center gap-3 flex-wrap">
+              {/* Only show the user's own Portal badge after signing in */}
               <div className="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl">
                 <span className="text-[10px] uppercase tracking-wider text-slate-400 px-2 font-bold">
                   Portal:
@@ -162,44 +162,30 @@ export default function Navbar() {
                   </button>
                 )}
               </div>
-            )}
 
-            {/* Account Auth Links */}
-            <div className="flex items-center gap-2 text-[11px]">
-              {user ? (
-                <>
-                  {user.role === "admin" && (
-                    <Link
-                      href="/admin"
-                      className="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-bold"
-                    >
-                      /admin
-                    </Link>
-                  )}
-                  <Link href="/account" className="text-slate-300 hover:text-white font-bold">
-                    Hi, {user.name.split(" ")[0]}
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={logout}
-                    className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold"
+              {/* Account Auth Links (when signed in) */}
+              <div className="flex items-center gap-2 text-[11px]">
+                {user.role === "admin" && (
+                  <Link
+                    href="/admin"
+                    className="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-bold"
                   >
-                    Logout
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link href="/login" className="text-slate-300 hover:text-white font-bold">
-                    Sign In
+                    /admin
                   </Link>
-                  <span className="text-slate-600">/</span>
-                  <Link href="/register" className="text-brand-500 hover:underline font-bold">
-                    Join
-                  </Link>
-                </>
-              )}
+                )}
+                <Link href="/account" className="text-slate-300 hover:text-white font-bold">
+                  Hi, {user.name.split(" ")[0]}
+                </Link>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold"
+                >
+                  Logout
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
@@ -237,7 +223,7 @@ export default function Navbar() {
                   <svg className="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M4 6h16M4 12h16M4 18h16" />
                   </svg>
-                  <span>All 18 Categories</span>
+                  <span>All Categories</span>
                 </button>
               </div>
             </div>
@@ -258,7 +244,7 @@ export default function Navbar() {
                       applySearch();
                     }
                   }}
-                  placeholder="Search across 18 categories, brands, or verified vendors..."
+                  placeholder="Search across categories, brands, or verified vendors..."
                   className="w-full pl-4 pr-12 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 text-sm outline-none transition-all"
                 />
                 <button
@@ -392,6 +378,23 @@ export default function Navbar() {
                 </svg>
                 <span>{cartCount}</span>
               </button>
+
+              {!user && (
+                <div className="flex items-center gap-1.5 ml-0.5">
+                  <Link
+                    href="/login"
+                    className="px-3 py-2 rounded-xl text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-900 dark:bg-slate-800 hover:bg-brand-500 text-white transition-colors whitespace-nowrap"
+                  >
+                    Join
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
 
@@ -408,7 +411,7 @@ export default function Navbar() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") applySearch();
                 }}
-                placeholder="Search 18 departments, brands..."
+                placeholder="Search brands..."
                 className="w-full pl-4 pr-10 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none focus:border-brand-500 border border-transparent"
               />
               <button
@@ -430,7 +433,7 @@ export default function Navbar() {
             <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 py-6">
               <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
                 <h3 className="text-sm font-black uppercase tracking-wider text-brand-500">
-                  Browse All 18 Marketplace Departments
+                  Browse All  Marketplace Categories
                 </h3>
                 <button
                   type="button"

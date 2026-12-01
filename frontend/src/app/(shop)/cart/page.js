@@ -20,7 +20,7 @@ export default function CartPage() {
         <div className="bg-white dark:bg-slate-900 p-10 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
           <h1 className="text-2xl font-black">Your Multi-Vendor Cart is Empty</h1>
           <p className="text-xs text-slate-500">
-            Browse 18 departments from our verified flagship vendors.
+            Browse categories from our verified flagship vendors.
           </p>
           <Link
             href="/"
